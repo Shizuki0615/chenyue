@@ -1306,7 +1306,9 @@ finish(/^(\d{1,3}\.){3}\d{1,3}$/.test(ip) || /^[0-9a-f]{0,4}(:[0-9a-f]{0,4}){2,7
 })
 .catch(() => { clearTimeout(timer); finish(''); });
 }
-let neaV1BlockedUntil = 0;
+let neaV1BlockedUntil = (function () {
+try { return Number(window.xyStore('xy-home-v2').get('nea-v1-blocked-until')) || 0; } catch (e) { return 0; }
+})();
 function neaFetchSongUrl(id, cb) {
 if (!neaReady()) { cb && cb({ url: null, code: 0, reason: '未登录或未配后端' }); return; }
 const ck = neaCookie();
@@ -1391,6 +1393,10 @@ console.log('[VIP-Diag] 后端给直链成功 level=' + lv + ' br=' + br + ' siz
 }
 } catch (e) { reason = '解析失败: ' + e.message; }
 if (url && !trial) {
+if (neaV1BlockedUntil) {
+neaV1BlockedUntil = 0;
+try { window.xyStore('xy-home-v2').remove('nea-v1-blocked-until'); } catch (e) {}
+}
 cb && cb({
 url: String(url).replace(/^http:/i, 'https:'),
 code: code, reason: '', level: lv, trial: false, fee: fee, br: br, size: size
@@ -1398,7 +1404,8 @@ code: code, reason: '', level: lv, trial: false, fee: fee, br: br, size: size
 return;
 }
 if (!err && code === -460 && totalTries < 10) {
-neaV1BlockedUntil = Date.now() + 5 * 60 * 1000;
+neaV1BlockedUntil = Date.now() + 6 * 60 * 60 * 1000;
+try { window.xyStore('xy-home-v2').set('nea-v1-blocked-until', String(neaV1BlockedUntil)); } catch (e) {}
 if (!legacyTried) {
 legacyTried = true;
 console.log('[VIP-Diag] v1 -460，直接改走旧接口 /song/url 兜底');
@@ -1441,6 +1448,7 @@ if (m && m._neaUrl && Date.now() - (m._neaUrlAt || 0) < 10 * 60 * 1000) return m
 return '';
 }
 let prefetchForTrackId = '';
+let prefetchAt = 0;
 function pickNextId() {
 if (playQueue.length) {
 for (let i = 0; i < playQueue.length; i++) { if (findTrack(playQueue[i])) return playQueue[i]; }
@@ -1455,16 +1463,15 @@ return list[(idx + 1) % list.length].id;
 }
 function maybePrefetchNext() {
 if (!audio || !isFinite(audio.duration) || audio.duration <= 0) return;
-const remain = audio.duration - audio.currentTime;
-if (remain > 25 || remain < 0) return;
 if (!neaReady()) return;
 const nid = pickNextId();
 if (!nid) return;
 const m = findTrack(nid);
 if (!m || !m.neteaseId) return;
 if (neaUrlCacheGet(m)) return;
-if (prefetchForTrackId === nid) return;
+if (prefetchForTrackId === nid && Date.now() - prefetchAt < 5 * 60 * 1000) return;
 prefetchForTrackId = nid;
+prefetchAt = Date.now();
 neaFetchSongUrl(m.neteaseId, function (res) {
 if (res && res.url && !res.trial) {
 neaUrlCacheSet(m, res.url);

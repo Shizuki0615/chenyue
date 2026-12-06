@@ -1568,7 +1568,11 @@
   // 只有「url 非空且没有 freeTrialInfo」才算拿到完整直链；否则回报 trial:true 交给调用方跳过。
   // #1670：v1 接口被网易整档 -460 时，旧接口 /song/url 往往还能给完整 320k 直链。
   // 命中一次 -460 就 5 分钟内直接走旧接口，不再在同档重试/逐级降档里耗时间。
-  let neaV1BlockedUntil = 0;
+  let neaV1BlockedUntil = (function () {
+    // #1681：风控记忆落库——一次 -460 后 6 小时内所有歌直接走已验证可用的旧接口，
+    // 不再每首先撞一遍 v1（用户要的是「会员歌绝对能播」，不是每首等几秒风控）。
+    try { return Number(window.xyStore('xy-home-v2').get('nea-v1-blocked-until')) || 0; } catch (e) { return 0; }
+  })();
   function neaFetchSongUrl(id, cb) {
     if (!neaReady()) { cb && cb({ url: null, code: 0, reason: '未登录或未配后端' }); return; }
     const ck = neaCookie();
@@ -1661,6 +1665,11 @@
           }
         } catch (e) { reason = '解析失败: ' + e.message; }
         if (url && !trial) {
+          // #1681：v1 恢复可用时解除风控记忆
+          if (neaV1BlockedUntil) {
+            neaV1BlockedUntil = 0;
+            try { window.xyStore('xy-home-v2').remove('nea-v1-blocked-until'); } catch (e) {}
+          }
           cb && cb({
             url: String(url).replace(/^http:/i, 'https:'),
             code: code, reason: '', level: lv, trial: false, fee: fee, br: br, size: size
@@ -1670,7 +1679,10 @@
         // #1670（用户实报 v1 全档 -460）：v1 被风控时旧接口通常仍能给完整直链，
         // 不再同档重试两次、也不再逐级降档，直接切旧接口，少等好几秒。
         if (!err && code === -460 && totalTries < 10) {
-          neaV1BlockedUntil = Date.now() + 5 * 60 * 1000;
+          // #1681：-460 记 6 小时并落库——旧接口 /song/url 已被实测能给完整 320k，
+          // 直接切过去，后续所有歌也不再走 v1。
+          neaV1BlockedUntil = Date.now() + 6 * 60 * 60 * 1000;
+          try { window.xyStore('xy-home-v2').set('nea-v1-blocked-until', String(neaV1BlockedUntil)); } catch (e) {}
           if (!legacyTried) {
             legacyTried = true;
             console.log('[VIP-Diag] v1 -460，直接改走旧接口 /song/url 兜底');
@@ -1723,6 +1735,7 @@
   // 系统更新后后台网络请求可能被延迟到回前台才完成，若等 ended 再去请求，
   // 就会表现为「放完了不切、进一下才切」。预取后 playTrack 直接用缓存，零网络。
   let prefetchForTrackId = '';
+  let prefetchAt = 0;
   function pickNextId() {
     if (playQueue.length) {
       for (let i = 0; i < playQueue.length; i++) { if (findTrack(playQueue[i])) return playQueue[i]; }
@@ -1737,16 +1750,17 @@
   }
   function maybePrefetchNext() {
     if (!audio || !isFinite(audio.duration) || audio.duration <= 0) return;
-    const remain = audio.duration - audio.currentTime;
-    if (remain > 25 || remain < 0) return;
+    // #1681：起播就预取下一首（不再等曲尾 25 秒）——切后台后页面可能先被冻结，
+    // 等到曲尾再请求就来不及；现在整首歌的窗口内下一首直链早就缓存好。
     if (!neaReady()) return;
     const nid = pickNextId();
     if (!nid) return;
     const m = findTrack(nid);
     if (!m || !m.neteaseId) return;
     if (neaUrlCacheGet(m)) return;
-    if (prefetchForTrackId === nid) return;
+    if (prefetchForTrackId === nid && Date.now() - prefetchAt < 5 * 60 * 1000) return;
     prefetchForTrackId = nid;
+    prefetchAt = Date.now();
     neaFetchSongUrl(m.neteaseId, function (res) {
       if (res && res.url && !res.trial) {
         neaUrlCacheSet(m, res.url);

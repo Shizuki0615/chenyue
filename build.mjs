@@ -7362,6 +7362,8 @@ const FIX_SENTINELS = [
   { name: '#1668b 按此间世界时间抽分钟（删＝又擅自加强制偏移/不随机）', file: 'js/cjian.js', needle: 'const info = halfRangeOf(worldMinuteOf(c0));' },
   { name: '#1676a 顶栏与此间共用活动时钟（删＝只推一边，09:39 vs 11:35）', file: 'js/cjian.js', needle: 'window.cjianTaClockOf = taClockOf' },
   { name: '#1676b 此间「对方当前时间」也用活动时钟（删＝此间卡死、顶栏往前走）', file: 'js/cjian.js', needle: 'const t = taClockOf(cid);' },
+  // ==== 2026-11-27 #1681 风控记忆落库 + 起播即预取 ====
+  { name: '#1681b 起播即预取下一首（删＝切后台后才在曲尾请求，来不及）', file: 'js/music-player.js', needle: 'if (prefetchForTrackId === nid && Date.now() - prefetchAt < 5 * 60 * 1000) return;' },
   // ==== 2026-11-27 #1680 直链兜底到公开外链 + 诊断当前歌曲 ====
   { name: '#1680a v1/旧接口都没给时试网易公开外链（删＝风控时直接判死）', file: 'js/music-player.js', needle: "outerTried = true;" },
   { name: '#1680b 诊断单测正在听的那首（删＝只测固定测试曲，误导）', file: 'js/music-player.js', needle: '=== 你正在听/最后播放的歌 ===' },
@@ -7373,7 +7375,7 @@ const FIX_SENTINELS = [
   { name: '#1678b 后台起播保活不再因音乐让位（删＝后台仍起不来保活）', file: 'js/bg-keep.js', needle: "if (musicNowPlaying() && document.visibilityState !== 'hidden') return;" },
   // ==== 2026-11-16 #1670 v1 全档 -460 时直接走旧接口 ====
   { name: '#1670a v1 -460 直接切旧接口（删＝同档重试/降档白等几秒）', file: 'js/music-player.js', needle: 'if (!err && code === -460 && totalTries < 10) {' },
-  { name: '#1670b 5 分钟 v1 风控记忆（删＝每首歌都先撞一遍 -460）', file: 'js/music-player.js', needle: 'neaV1BlockedUntil = Date.now() + 5 * 60 * 1000;' },
+  { name: '#1670b v1 风控记忆落库 6 小时（删＝每首歌都先撞一遍 -460）', file: 'js/music-player.js', needle: 'neaV1BlockedUntil = Date.now() + 6 * 60 * 60 * 1000;' },
   { name: '#1670c 风控期内直接走旧接口（删＝记忆不生效）', file: 'js/music-player.js', needle: 'if (Date.now() < neaV1BlockedUntil) attemptLegacy(); else attempt();' },
   // ==== 2026-11-16 #1669 v1 被风控时旧接口兜底 ====
   { name: '#1669 v1 全档 -460 时改走旧接口 /song/url（删＝风控时整首歌播不了）', file: 'js/music-player.js', needle: "neaFetch('/song/url?id='" },
