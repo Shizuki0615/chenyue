@@ -1309,6 +1309,18 @@ finish(/^(\d{1,3}\.){3}\d{1,3}$/.test(ip) || /^[0-9a-f]{0,4}(:[0-9a-f]{0,4}){2,7
 let neaV1BlockedUntil = (function () {
 try { return Number(window.xyStore('xy-home-v2').get('nea-v1-blocked-until')) || 0; } catch (e) { return 0; }
 })();
+function gdFetchSongUrl(id, cb) {
+let ac = null, to = 0;
+try { ac = new AbortController(); to = setTimeout(function () { try { ac.abort(); } catch (e) {} }, 8000); } catch (e) {}
+const u = 'https://music-api.gdstudio.xyz/api.php?types=url&source=netease&id=' + encodeURIComponent(String(id)) + '&br=320';
+fetch(u, { cache: 'no-store', signal: ac ? ac.signal : undefined }).then(function (r) { return r.json(); }).then(function (j) {
+clearTimeout(to);
+const url = j && j.url;
+if (url) {
+cb && cb({ url: String(url).replace(/^http:/i, 'https:'), code: 200, reason: '', level: 'gd', trial: false, fee: null, br: 320, size: (j && j.size) || 0 });
+} else { cb && cb(null); }
+}).catch(function () { clearTimeout(to); cb && cb(null); });
+}
 function neaFetchSongUrl(id, cb) {
 if (!neaReady()) { cb && cb({ url: null, code: 0, reason: '未登录或未配后端' }); return; }
 const ck = neaCookie();
@@ -1349,6 +1361,12 @@ code: code, reason: '', level: 'legacy', trial: false, fee: null, br: br, size: 
 });
 return;
 }
+gdFetchSongUrl(id, function (g) {
+if (g && g.url) {
+console.log('[VIP-Diag] 第三方解析成功 size=' + (g.size || 0));
+cb && cb(g);
+return;
+}
 if (!url && !outerTried) {
 outerTried = true;
 const outer = 'https://music.163.com/song/media/outer/url?id=' + encodeURIComponent(String(id)) + '.mp3';
@@ -1356,7 +1374,8 @@ console.log('[VIP-Diag] 旧接口也没给，最后试公开外链');
 cb && cb({ url: outer, code: 200, reason: '', level: 'outer', trial: false, fee: null, br: 0, size: 0 });
 return;
 }
-cb && cb({ url: null, code: code, reason: reason || 'v1 与旧接口均未取到完整直链', level: 'legacy', trial: sawTrial, fee: null, br: br, size: size, netErr: !!err, restricted: !err });
+cb && cb({ url: url || null, code: code, reason: reason || 'v1/旧接口/第三方均未取到完整直链', level: 'legacy', trial: !!trial, fee: null, br: br, size: size, netErr: !!err, restricted: !err });
+});
 });
 };
 const attempt = function () {
@@ -3787,6 +3806,18 @@ offerRemoveDamagedSong(m);
 let trialSkipStreak = 0;
 let trialToastAt = 0;
 function skipTrialTrack(m, res) {
+if (res && res.url) {
+try {
+if (!audio) audio = createAudio();
+audio.src = res.url;
+startPlayback(m);
+if (Date.now() - trialToastAt > 4000) {
+trialToastAt = Date.now();
+try { toast('《' + ((m && m.name) || '这首歌') + '》只有试听片段（会员未覆盖该曲），先播试听'); } catch (e) {}
+}
+} catch (e) {}
+return;
+}
 trialSkipStreak++;
 try { if (audio) { audio.onended = null; audio.onerror = null; audio.pause(); } } catch (e) {}
 teardownAudio();

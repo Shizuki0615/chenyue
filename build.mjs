@@ -7362,6 +7362,9 @@ const FIX_SENTINELS = [
   { name: '#1668b 按此间世界时间抽分钟（删＝又擅自加强制偏移/不随机）', file: 'js/cjian.js', needle: 'const info = halfRangeOf(worldMinuteOf(c0));' },
   { name: '#1676a 顶栏与此间共用活动时钟（删＝只推一边，09:39 vs 11:35）', file: 'js/cjian.js', needle: 'window.cjianTaClockOf = taClockOf' },
   { name: '#1676b 此间「对方当前时间」也用活动时钟（删＝此间卡死、顶栏往前走）', file: 'js/cjian.js', needle: 'const t = taClockOf(cid);' },
+  // ==== 2026-12-07 #1682 第三方多源解析兜底（试听/风控时取完整直链） ====
+  { name: '#1682a 后端只给试听时走 GD 第三方解析（删＝4 Walls 这类歌只能跳过）', file: 'js/music-player.js', needle: 'function gdFetchSongUrl(id, cb) {' },
+  { name: '#1682b 实在只有试听也先播出来（删＝直接跳过，用户什么都听不到）', file: 'js/music-player.js', needle: '先播试听' },
   // ==== 2026-11-27 #1681 风控记忆落库 + 起播即预取 ====
   { name: '#1681b 起播即预取下一首（删＝切后台后才在曲尾请求，来不及）', file: 'js/music-player.js', needle: 'if (prefetchForTrackId === nid && Date.now() - prefetchAt < 5 * 60 * 1000) return;' },
   // ==== 2026-11-27 #1680 直链兜底到公开外链 + 诊断当前歌曲 ====
