@@ -1310,16 +1310,27 @@ let neaV1BlockedUntil = (function () {
 try { return Number(window.xyStore('xy-home-v2').get('nea-v1-blocked-until')) || 0; } catch (e) { return 0; }
 })();
 function gdFetchSongUrl(id, cb) {
+const api = 'https://music-api.gdstudio.xyz/api.php?types=url&source=netease&id=' + encodeURIComponent(String(id)) + '&br=320';
+const urls = [
+api,
+'https://api.allorigins.win/raw?url=' + encodeURIComponent(api),
+'https://corsproxy.io/?' + encodeURIComponent(api)
+];
+let i = 0;
+const tryNext = function () {
+if (i >= urls.length) { cb && cb(null); return; }
+const u = urls[i++];
 let ac = null, to = 0;
 try { ac = new AbortController(); to = setTimeout(function () { try { ac.abort(); } catch (e) {} }, 8000); } catch (e) {}
-const u = 'https://music-api.gdstudio.xyz/api.php?types=url&source=netease&id=' + encodeURIComponent(String(id)) + '&br=320';
 fetch(u, { cache: 'no-store', signal: ac ? ac.signal : undefined }).then(function (r) { return r.json(); }).then(function (j) {
 clearTimeout(to);
 const url = j && j.url;
 if (url) {
 cb && cb({ url: String(url).replace(/^http:/i, 'https:'), code: 200, reason: '', level: 'gd', trial: false, fee: null, br: 320, size: (j && j.size) || 0 });
-} else { cb && cb(null); }
-}).catch(function () { clearTimeout(to); cb && cb(null); });
+} else { tryNext(); }
+}).catch(function () { clearTimeout(to); tryNext(); });
+};
+tryNext();
 }
 function neaFetchSongUrl(id, cb) {
 if (!neaReady()) { cb && cb({ url: null, code: 0, reason: '未登录或未配后端' }); return; }
@@ -4086,20 +4097,34 @@ console.log('[VIP-Diag] playTrack 正常路径走后端 neaReady=true neteaseId=
 neaFetchSongUrl(m.neteaseId, function (res) {
 const url = res && res.url;
 if (currentId !== m.id) return; // 空窗期切歌
-if (url) {
-console.log('[VIP-Diag] 后端给了直链，用它播！code=' + (res && res.code) + ' level=' + (res && res.level));
-neaUrlCacheSet(m, url); // #1657：手势续播/回前台重建也优先用完整直链
+const playUrl = function (u) {
+if (currentId !== m.id) return;
+console.log('[VIP-Diag] 用直链起播 level=' + ((res && res.level) || '') + ' url=' + String(u).slice(0, 60));
+neaUrlCacheSet(m, u);
 trialSkipStreak = 0;
-audio.src = url;
-} else if (res && (res.trial || res.restricted)) {
-console.log('[VIP-Diag] 试听/无完整版权，跳过:', res && res.reason);
-skipTrialTrack(m, res);
-return;
-} else {
-console.log('[VIP-Diag] 后端没给直链，回落 meting。原因:', res && res.reason);
-audio.src = neaUrlCacheGet(m) || m.url; // #1657：有上次取到的完整直链就优先用它
-}
+audio.src = u;
 startPlayback(m);
+};
+const tryGdThen = function (fallback) {
+gdFetchSongUrl(m.neteaseId, function (g) {
+if (currentId !== m.id) return;
+if (g && g.url) playUrl(g.url);
+else fallback();
+});
+};
+if (url && !(res && res.trial)) { playUrl(url); return; }
+if (res && (res.trial || res.restricted)) {
+tryGdThen(function () {
+if (url) playUrl(url); // 只有试听流也先播出来
+else skipTrialTrack(m, res);
+});
+return;
+}
+tryGdThen(function () {
+console.log('[VIP-Diag] 后端没给直链，回落 meting。原因:', res && res.reason);
+audio.src = neaUrlCacheGet(m) || m.url;
+startPlayback(m);
+});
 });
 return;
 }

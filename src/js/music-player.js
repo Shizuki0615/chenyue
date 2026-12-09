@@ -1575,17 +1575,29 @@
   })();
   // #1682：第三方多源解析兜底——后端只给试听/风控时，用 GD Studio 的公开解析
   // 拿同曲的完整直链（source=netease + 网易 ID）。实测 4 Walls 能出 320k 完整流。
+  // #1684：国内网络直连 GD 可能被卡，依次再走两个 CORS 代理（代理在境外取数、手机只连代理）。
   function gdFetchSongUrl(id, cb) {
-    let ac = null, to = 0;
-    try { ac = new AbortController(); to = setTimeout(function () { try { ac.abort(); } catch (e) {} }, 8000); } catch (e) {}
-    const u = 'https://music-api.gdstudio.xyz/api.php?types=url&source=netease&id=' + encodeURIComponent(String(id)) + '&br=320';
-    fetch(u, { cache: 'no-store', signal: ac ? ac.signal : undefined }).then(function (r) { return r.json(); }).then(function (j) {
-      clearTimeout(to);
-      const url = j && j.url;
-      if (url) {
-        cb && cb({ url: String(url).replace(/^http:/i, 'https:'), code: 200, reason: '', level: 'gd', trial: false, fee: null, br: 320, size: (j && j.size) || 0 });
-      } else { cb && cb(null); }
-    }).catch(function () { clearTimeout(to); cb && cb(null); });
+    const api = 'https://music-api.gdstudio.xyz/api.php?types=url&source=netease&id=' + encodeURIComponent(String(id)) + '&br=320';
+    const urls = [
+      api,
+      'https://api.allorigins.win/raw?url=' + encodeURIComponent(api),
+      'https://corsproxy.io/?' + encodeURIComponent(api)
+    ];
+    let i = 0;
+    const tryNext = function () {
+      if (i >= urls.length) { cb && cb(null); return; }
+      const u = urls[i++];
+      let ac = null, to = 0;
+      try { ac = new AbortController(); to = setTimeout(function () { try { ac.abort(); } catch (e) {} }, 8000); } catch (e) {}
+      fetch(u, { cache: 'no-store', signal: ac ? ac.signal : undefined }).then(function (r) { return r.json(); }).then(function (j) {
+        clearTimeout(to);
+        const url = j && j.url;
+        if (url) {
+          cb && cb({ url: String(url).replace(/^http:/i, 'https:'), code: 200, reason: '', level: 'gd', trial: false, fee: null, br: 320, size: (j && j.size) || 0 });
+        } else { tryNext(); }
+      }).catch(function () { clearTimeout(to); tryNext(); });
+    };
+    tryNext();
   }
   function neaFetchSongUrl(id, cb) {
     if (!neaReady()) { cb && cb({ url: null, code: 0, reason: '未登录或未配后端' }); return; }
@@ -5006,20 +5018,36 @@
       neaFetchSongUrl(m.neteaseId, function (res) {
         const url = res && res.url;
         if (currentId !== m.id) return; // 空窗期切歌
-        if (url) {
-          console.log('[VIP-Diag] 后端给了直链，用它播！code=' + (res && res.code) + ' level=' + (res && res.level));
-          neaUrlCacheSet(m, url); // #1657：手势续播/回前台重建也优先用完整直链
+        // #1684：无论后端走哪条路径，只要没拿到完整直链（含 v1 重试到了上限、根本没走
+        // legacy 的情况），都再问一次第三方解析；拿到完整流就播，拿不到才走原兜底。
+        const playUrl = function (u) {
+          if (currentId !== m.id) return;
+          console.log('[VIP-Diag] 用直链起播 level=' + ((res && res.level) || '') + ' url=' + String(u).slice(0, 60));
+          neaUrlCacheSet(m, u);
           trialSkipStreak = 0;
-          audio.src = url;
-        } else if (res && (res.trial || res.restricted)) {
-          console.log('[VIP-Diag] 试听/无完整版权，跳过:', res && res.reason);
-          skipTrialTrack(m, res);
+          audio.src = u;
+          startPlayback(m);
+        };
+        const tryGdThen = function (fallback) {
+          gdFetchSongUrl(m.neteaseId, function (g) {
+            if (currentId !== m.id) return;
+            if (g && g.url) playUrl(g.url);
+            else fallback();
+          });
+        };
+        if (url && !(res && res.trial)) { playUrl(url); return; }
+        if (res && (res.trial || res.restricted)) {
+          tryGdThen(function () {
+            if (url) playUrl(url); // 只有试听流也先播出来
+            else skipTrialTrack(m, res);
+          });
           return;
-        } else {
-          console.log('[VIP-Diag] 后端没给直链，回落 meting。原因:', res && res.reason);
-          audio.src = neaUrlCacheGet(m) || m.url; // #1657：有上次取到的完整直链就优先用它
         }
-        startPlayback(m);
+        tryGdThen(function () {
+          console.log('[VIP-Diag] 后端没给直链，回落 meting。原因:', res && res.reason);
+          audio.src = neaUrlCacheGet(m) || m.url;
+          startPlayback(m);
+        });
       });
       return;
     }
