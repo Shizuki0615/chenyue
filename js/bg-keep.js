@@ -225,7 +225,8 @@ function kaBuildTransducer(level) {
 kaTeardownTransducer();
 const src = kaCustomAudio || ensureKeepAudioDataUrl();
 if (!src) return false;
-let t = kaNoDuckNow() ? kaMakeWebAudioKeep() : kaMakeMediaKeep();
+const waOK = kaNoDuckNow() && document.visibilityState !== 'hidden';
+let t = waOK ? kaMakeWebAudioKeep() : kaMakeMediaKeep();
 if (!t) { kaWaBroken = true; t = kaMakeMediaKeep(); } // #1489④ 环境不支持＝静默回落，保活不因新档而死
 keepAudio = t;
 kaSetToneLevel(level || KA_VOL_BASE); // #1374a：档位只有一个写入方；#724 基础档＋#1374b visible⇒0／hidden⇒该档
@@ -235,7 +236,7 @@ return true;
 function kaSwapTransducer(resetBase) {
 if (!keepEnabled) return;
 if (!kaBuildTransducer(resetBase ? KA_VOL_BASE : kaToneLevel)) return;
-if (kaNoDuckNow()) kaReleaseKeepMediaSession(); else setKeepMediaSession(); // #1489③
+if (keepAudio.mode === KA_MODE_WA || musicNowPlaying()) kaReleaseKeepMediaSession(); else setKeepMediaSession();
 if (!musicNowPlaying()) { try { const p = keepAudio.el.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
 }
 function kaReleaseKeepMediaSession() {
@@ -918,6 +919,7 @@ if (e.persisted || document.visibilityState === 'visible') _onFgVisible();
 document.addEventListener('visibilitychange', function () {
 if (document.visibilityState !== 'hidden') return;
 if (!keepEnabled || !keepAudio || !keepAudio.el) return;
+if (keepAudio.mode === KA_MODE_WA) { try { kaSwapTransducer(); } catch (e) {} }
 if (musicNowPlaying()) {
 if (keepAudio.el.paused) {
 kaResetBackoff();

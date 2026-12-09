@@ -304,7 +304,10 @@
     kaTeardownTransducer();
     const src = kaCustomAudio || ensureKeepAudioDataUrl();
     if (!src) return false;
-    let t = kaNoDuckNow() ? kaMakeWebAudioKeep() : kaMakeMediaKeep();
+    // #1686：切后台一律用真实媒体元素——WebAudio 会被系统挂起，后台等于没保活。
+    // 前台仍按「不占媒体通道」设置走 WebAudio，避免抢其他 App 的音频焦点。
+    const waOK = kaNoDuckNow() && document.visibilityState !== 'hidden';
+    let t = waOK ? kaMakeWebAudioKeep() : kaMakeMediaKeep();
     if (!t) { kaWaBroken = true; t = kaMakeMediaKeep(); } // #1489④ 环境不支持＝静默回落，保活不因新档而死
     keepAudio = t;
     kaSetToneLevel(level || KA_VOL_BASE); // #1374a：档位只有一个写入方；#724 基础档＋#1374b visible⇒0／hidden⇒该档
@@ -315,7 +318,8 @@
   function kaSwapTransducer(resetBase) {
     if (!keepEnabled) return;
     if (!kaBuildTransducer(resetBase ? KA_VOL_BASE : kaToneLevel)) return;
-    if (kaNoDuckNow()) kaReleaseKeepMediaSession(); else setKeepMediaSession(); // #1489③
+    // #1686：媒体条只在「没有音乐在播」时归保活；音乐在播时绝不覆盖歌曲 metadata
+    if (keepAudio.mode === KA_MODE_WA || musicNowPlaying()) kaReleaseKeepMediaSession(); else setKeepMediaSession();
     if (!musicNowPlaying()) { try { const p = keepAudio.el.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
   }
   // #1489③：把「Mochi 后台保活」那条媒体条让出去——挂媒体条本身就是那次抢媒体音频焦点。
@@ -1362,6 +1366,8 @@
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState !== 'hidden') return;
     if (!keepEnabled || !keepAudio || !keepAudio.el) return;
+    // #1686：后台把 WebAudio 通道换成真实媒体元素，否则系统挂起 WebAudio＝后台没保活
+    if (keepAudio.mode === KA_MODE_WA) { try { kaSwapTransducer(); } catch (e) {} }
     if (musicNowPlaying()) {
       // #1678：音乐在播也保留保活音频（近静音）——系统更新后换歌空档会被冻结，
       // 只靠音乐的媒体会话不再够用；这里把静默窗口补上。
