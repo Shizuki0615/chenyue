@@ -4049,6 +4049,8 @@
   }
   function teardownAudio() {
     if (audio) { killAudioEl(audio); audio = null; }
+    // #1685：换歌/重播的 teardown 不停独立保活（wantPlay 仍为真）；用户停止时才停
+    if (!wantPlay) { try { ensureMusicKeepAlive(false); } catch (e) {} }
     // v3.10.x：在册元素一并清场（竞态窗口内可能存在未被变量引用的野元素）
     liveAudioEls.forEach(killAudioEl);
     liveAudioEls = [];
@@ -4094,6 +4096,48 @@
       playLocal(m, d);
     });
   }
+  // #1685：后台换歌独立保活——不再依赖「后台保活」设置/它的 WebAudio 通道。
+  // 系统更新后会冻结没有活跃媒体的页面；这里在放歌期间常驻一条近静音 <audio> 循环，
+  // 换歌空档也不停，保证 ended/定时器在后台还能跑。用户暂停/停止时立刻停。
+  let musicKeepEl = null, musicKeepUrl = '';
+  function musicKeepWav() {
+    if (musicKeepUrl) return musicKeepUrl;
+    try {
+      const sr = 8000, n = sr, buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+      const ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+      ws(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); ws(8, 'WAVEfmt ');
+      dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+      dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+      ws(36, 'data'); dv.setUint32(40, n * 2, true);
+      for (let i = 0; i < n; i++) dv.setInt16(44 + i * 2, Math.round(Math.sin(2 * Math.PI * 220 * i / sr) * 200), true);
+      musicKeepUrl = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+    } catch (e) { musicKeepUrl = ''; }
+    return musicKeepUrl;
+  }
+  function ensureMusicKeepAlive(on) {
+    try {
+      if (on) {
+        if (!musicKeepEl) {
+          const src = musicKeepWav();
+          if (!src) return;
+          musicKeepEl = document.createElement('audio');
+          musicKeepEl.src = src;
+          musicKeepEl.loop = true;
+          musicKeepEl.volume = 0.05;
+          musicKeepEl.setAttribute('playsinline', '');
+          musicKeepEl.setAttribute('aria-hidden', 'true');
+          musicKeepEl.style.display = 'none';
+          document.body.appendChild(musicKeepEl);
+        }
+        if (musicKeepEl.paused) {
+          const p = musicKeepEl.play();
+          if (p && p.catch) p.catch(function () {});
+        }
+      } else if (musicKeepEl && !musicKeepEl.paused) {
+        musicKeepEl.pause();
+      }
+    } catch (e) {}
+  }
   // 播放启动（audio 已设 src 后调用）
   function startPlayback(m) {
     if (!audio) return;
@@ -4104,6 +4148,7 @@
     // 通话结束由 musicHoldForCall(false) 统一恢复播放与悬浮窗
     if (callHoldPending) { try { syncPlayIcons(false); } catch (e) {} return; }
     wantPlay = true; // v3.10.x：用户点播/切歌＝意图播放（外部打断时自动续播的依据）
+    try { ensureMusicKeepAlive(true); } catch (e) {}
     taLyricMaybeSchedule(m); // 歌词若已就绪，在这里起「他挑句」计时；未就绪由长歌词回调补
     const p = el.play();
     if (p && p.catch) {
@@ -4774,6 +4819,7 @@
   // 刷新悬浮条/列表）；teardownAudio 会派发 music-media-release 让 bg-keep 恢复保活条
   function stopFromMediaSession() {
     wantPlay = false;
+    try { ensureMusicKeepAlive(false); } catch (e) {}
     clearBgResume();
     teardownAudio();
     currentId = null;
@@ -4841,7 +4887,7 @@
     el.addEventListener('stalled', function () { if (el !== audio) return; bufferLatchEl = el; syncPlayIcons(!el.paused); });
     el.addEventListener('playing', function () { if (el !== audio) return; bufferLatchEl = null; syncPlayIcons(true); });
     el.addEventListener('canplay', function () { if (el !== audio) return; bufferLatchEl = null; syncPlayIcons(!el.paused); });
-    el.onplay = function () { if (el !== audio) return; playRejected = false; bgResumeFails = 0; bufferLatchEl = null; clearStallGuard(); disarmAutoResume(); clearBgResume(); bgBrokeAudio = false; wantPlay = true; syncPlayIcons(true); if (m) failMap[m.id] = 0; try { if (navigator.mediaSession) navigator.mediaSession.playbackState = 'playing'; } catch (e) {} try { window.__musicPlaying = true; } catch (e) {} // #700：真播出来＝导入时的「放不了」探测是误报，自愈清除
+    el.onplay = function () { if (el !== audio) return; try { ensureMusicKeepAlive(true); } catch (e) {} playRejected = false; bgResumeFails = 0; bufferLatchEl = null; clearStallGuard(); disarmAutoResume(); clearBgResume(); bgBrokeAudio = false; wantPlay = true; syncPlayIcons(true); if (m) failMap[m.id] = 0; try { if (navigator.mediaSession) navigator.mediaSession.playbackState = 'playing'; } catch (e) {} try { window.__musicPlaying = true; } catch (e) {} // #700：真播出来＝导入时的「放不了」探测是误报，自愈清除
       if (m && m.probeFail) { try { delete m.probeFail; saveLibrary(); renderLibrary(); } catch (e) {} }; // v3.28.x：每次真正出声都重新绑定歌曲媒体条——后台短暂打断被 bg-keep 接管媒体会话（元数据换成「Mochi 后台保活」）后，恢复播放时若不重设歌曲元数据，通知栏媒体条会停在保活条或直接消失
       try { updateMediaSession(true); } catch (e) {} };
     el.onpause = function () { if (el !== audio) return; syncPlayIcons(false); try { if (navigator.mediaSession) navigator.mediaSession.playbackState = (wantPlay && !callHoldPending) ? 'playing' : 'paused'; } catch (e) {} try { window.__musicPlaying = false; } catch (e) {} // v3.28.x：外部打断（还想播）保持 playbackState='playing'，避免 Chrome 把页面当闲置标签冻结、通知栏媒体条消失；仅用户主动暂停才标 'paused'。v3.10.x：非用户暂停（后台省电/音频焦点抢占/系统打断）→ 定时补播反击
@@ -5117,7 +5163,7 @@
         } else { armAutoResume(); }
       });
     }
-    else { wantPlay = false; clearBgResume(); cancelTaPause(); audio.pause(); } // v3.10.x：用户主动暂停＝清除意图，后台补播不得打扰；v3.27.x：TA 暂停互动一并作废
+    else { wantPlay = false; clearBgResume(); cancelTaPause(); audio.pause(); try { ensureMusicKeepAlive(false); } catch (e) {} }
   }
   // v3.5.129：来电联动——暂停音乐 + 隐藏悬浮小框（否则铃声和音乐同时响、
   // 悬浮小框 z-index 9999 会盖在通话面板上遮挡接听按钮）；通话结束恢复
@@ -5629,7 +5675,7 @@
   // 音乐设置 #sm-set-float 完全同源（复用 saveSettings/syncFloatToggle/renderFloat 流程）。
   window.musicFloatGet = function () { return !!settings.floatEn; };
   // 回归脚本入口（同 window.__neaSongUrl 口径）
-  try { window.__musicTest = { play: playTrack, lib: function () { return library; }, audioSrc: function () { return audio ? String(audio.src || '') : ''; } }; } catch (e) {}
+  try { window.__musicTest = { play: playTrack, lib: function () { return library; }, audioSrc: function () { return audio ? String(audio.src || '') : ''; }, keepAlive: function () { return musicKeepEl ? { paused: !!musicKeepEl.paused, loop: !!musicKeepEl.loop, vol: musicKeepEl.volume } : null; } }; } catch (e) {}
   window.musicFloatSet = function (en) {
     settings.floatEn = !!en;
     floatClosed = false;
