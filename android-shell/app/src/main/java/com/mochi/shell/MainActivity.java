@@ -165,6 +165,14 @@ public class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setGeolocationEnabled(true);
+        try { s.setOffscreenPreRaster(true); } catch (Exception ignored) {}
+
+        // #1696：告诉系统这个 WebView 的渲染进程很重要，切后台也别回收（回收＝回来必重载）
+        try {
+            if (Build.VERSION.SDK_INT >= 26) {
+                web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+            }
+        } catch (Exception ignored) {}
 
         // #1692：壳里不再叠系统顶栏/手势条，交给页面自己的模拟状态栏
         hideSystemBars();
@@ -453,6 +461,7 @@ public class MainActivity extends Activity {
     // 页面通知 shim：new Notification / showNotification → 原生
     private static final String NOTIFY_SHIM =
             "(function(){" +
+            "window.__mochiShellNoAutoReload=1;" +
             "if(window.__mochiNotifyShim)return;window.__mochiNotifyShim=1;" +
             "function post(t,o){try{MochiNative.notify(String(t||''),String((o&&o.body)||''),String((o&&o.tag)||''));}catch(e){}}" +
             "function FN(t,o){post(t,o);this.close=function(){};this.onclick=null;this.onerror=null;}" +

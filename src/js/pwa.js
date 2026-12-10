@@ -146,6 +146,9 @@
       // #992：自动通道 + 保活/通知开着 ⇒ 就算此刻已经在后台也不换版（页面一重载＝后台保活/通知
       //   当场失效、还要回开屏重过问答门）。登记待换版并弹更新条，让用户自己挑时机手动刷。
       if (auto && bgLivenessOn()) { armAutoReloadWhenHidden(); showVerBar(autoTs); return; }
+      // #1697：Android 壳里禁止「切后台自动换版」——那会表现成每次回前台都重载一次；
+      // 壳里改成只弹更新条，由用户自己挑时机或下次冷启动更新。
+      if (auto && window.__mochiShellNoAutoReload) { showVerBar(autoTs); return; }
       try { location.reload(); } catch (e) {}
     };
     // #944：手动通道的过程反馈（自动通道静默，行为与 #273 时代一致）

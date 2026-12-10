@@ -150,10 +150,10 @@ self.addEventListener('activate', (e) => {
       return cleanup
         .then(() => self.clients.claim())
         // #1683：新 SW 接管后，把仍开着的前台窗口强制导航到新页面一次。
-        // 否则旧页面继续跑旧 JS——用户反复刷新/重开仍看不到修复（4 Walls 与后台切歌
-        // 的修复就是卡在这一层：HTML 更新了、脚本还是旧的，弹的还是旧 toast）。
-        // 只在激活时执行一次，不会循环；后台窗口不动，下次打开自然走新缓存。
+        // #1698：Android WebView 壳里不做——壳每次回前台都因此重载；壳改为冷启动更新。
         .then(() => self.clients.matchAll({ type: 'window' }).then((cs) => {
+          const inWebView = /;\s*wv\)/i.test((self.navigator && self.navigator.userAgent) || '');
+          if (inWebView) return;
           cs.forEach((c) => {
             try { if (c.visibilityState === 'visible') c.navigate(c.url); } catch (e) {}
           });
