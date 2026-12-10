@@ -77,6 +77,54 @@ public class MainActivity extends Activity {
         public void saveFile(String name, String mime, String base64) {
             saveToDownloads(name, mime, base64);
         }
+
+        // #1700：大文件分块保存（整包 base64 一次过桥会超 Binder 限制，备份几十 MB 必失败）
+        private OutputStream pendingOut;
+        private String pendingName;
+
+        @JavascriptInterface
+        public boolean saveFileBegin(String name, String mime) {
+            try {
+                String fileName = sanitizeName(name);
+                String type = (mime == null || mime.isEmpty()) ? "application/octet-stream" : mime;
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);
+                    cv.put(MediaStore.MediaColumns.MIME_TYPE, type);
+                    cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                    Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    if (uri == null) return false;
+                    pendingOut = getContentResolver().openOutputStream(uri);
+                } else {
+                    File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                    if (!dir.exists()) dir.mkdirs();
+                    pendingOut = new FileOutputStream(new File(dir, fileName));
+                }
+                pendingName = fileName;
+                return pendingOut != null;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void saveFileChunk(String base64) {
+            try {
+                if (pendingOut == null) return;
+                pendingOut.write(Base64.decode(base64, Base64.DEFAULT));
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void saveFileEnd() {
+            try {
+                if (pendingOut != null) { pendingOut.flush(); pendingOut.close(); }
+            } catch (Exception ignored) {}
+            pendingOut = null;
+            try {
+                Toast.makeText(MainActivity.this, "已保存到 Download/" + (pendingName == null ? "" : pendingName), Toast.LENGTH_LONG).show();
+            } catch (Exception ignored) {}
+        }
     }
 
     private void postNotification(String title, String body, String tag) {
@@ -113,11 +161,15 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {}
     }
 
+    private String sanitizeName(String name) {
+        String fileName = (name == null || name.trim().isEmpty()) ? "mochi-export" : name.trim();
+        return fileName.replace("/", "_").replace("\\", "_");
+    }
+
     private void saveToDownloads(String name, String mime, String base64) {
         try {
             byte[] data = Base64.decode(base64, Base64.DEFAULT);
-            String fileName = (name == null || name.trim().isEmpty()) ? "mochi-export" : name.trim();
-            fileName = fileName.replace("/", "_").replace("\\", "_");
+            String fileName = sanitizeName(name);
             String type = (mime == null || mime.isEmpty()) ? "application/octet-stream" : mime;
 
             if (Build.VERSION.SDK_INT >= 29) {

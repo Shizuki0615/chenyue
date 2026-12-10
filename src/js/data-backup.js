@@ -1293,7 +1293,40 @@
   // async 数据收集超过激活窗口后第一次可能被拒，所以调用方失败后会给用户弹窗再点一次重试。
   // FIX 2026-09-11 #333：参数化分享标题/文件 MIME/保存框类型——诊断 docx 导出复用本链路
   // （设备.js buildDocxBlob 产物），不再只能分享「JSON 备份」。默认值保持原行为零变化。
+  // #1700：分块过原生桥（每块 192KB，base64 后 ~256KB，远低于 Binder 限制）
+  async function saveViaShellBridge(blob, fname) {
+    let opened = false;
+    try {
+      if (!window.MochiNative || !MochiNative.saveFileBegin) return false;
+      opened = !!MochiNative.saveFileBegin(fname, blob.type || 'application/octet-stream');
+      if (!opened) return false;
+      const buf = await blob.arrayBuffer();
+      const CHUNK = 192 * 1024;
+      for (let off = 0; off < buf.byteLength; off += CHUNK) {
+        const slice = new Uint8Array(buf, off, Math.min(CHUNK, buf.byteLength - off));
+        let bin = '';
+        for (let i = 0; i < slice.length; i += 0x8000) {
+          bin += String.fromCharCode.apply(null, slice.subarray(i, Math.min(i + 0x8000, slice.length)));
+        }
+        MochiNative.saveFileChunk(btoa(bin));
+        if (off % (CHUNK * 8) === 0) await new Promise(function (r) { setTimeout(r, 0); });
+      }
+      MochiNative.saveFileEnd();
+      return true;
+    } catch (e) {
+      try { if (opened) MochiNative.saveFileEnd(); } catch (e2) {}
+      return false;
+    }
+  }
+
   async function saveBackupFile(blob, fname, shareTitle, saveTypes) {
+    // #1700：Android 壳优先走原生分块写入——WebView 不支持 blob 下载，整包 base64
+    // 一次过 JS 桥又会超 Binder 限制（几十 MB 备份必失败）。这里逐块 192KB 写入 Downloads。
+    try {
+      if (window.MochiNative && MochiNative.saveFileBegin && MochiNative.saveFileChunk && MochiNative.saveFileEnd) {
+        if (await saveViaShellBridge(blob, fname)) return 'ok';
+      }
+    } catch (e) { /* 原生桥失败再走网页兜底 */ }
     // FIX 2026-10-23 Android 16 (SDK 35+)：系统彻底删除 WRITE_EXTERNAL_STORAGE，
     //   plus.io.PUBLIC_* 常量全抛 Java exception；MediaStore.insert 也可能因权限模型变更失效。
     //   但用户实测在 App 壳里走网页下载（<a download>）会弹框且最终失败——App WebView 的

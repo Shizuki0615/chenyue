@@ -921,7 +921,36 @@ if (r.ok) return r;
 }
 return { ok: false };
 }
+async function saveViaShellBridge(blob, fname) {
+let opened = false;
+try {
+if (!window.MochiNative || !MochiNative.saveFileBegin) return false;
+opened = !!MochiNative.saveFileBegin(fname, blob.type || 'application/octet-stream');
+if (!opened) return false;
+const buf = await blob.arrayBuffer();
+const CHUNK = 192 * 1024;
+for (let off = 0; off < buf.byteLength; off += CHUNK) {
+const slice = new Uint8Array(buf, off, Math.min(CHUNK, buf.byteLength - off));
+let bin = '';
+for (let i = 0; i < slice.length; i += 0x8000) {
+bin += String.fromCharCode.apply(null, slice.subarray(i, Math.min(i + 0x8000, slice.length)));
+}
+MochiNative.saveFileChunk(btoa(bin));
+if (off % (CHUNK * 8) === 0) await new Promise(function (r) { setTimeout(r, 0); });
+}
+MochiNative.saveFileEnd();
+return true;
+} catch (e) {
+try { if (opened) MochiNative.saveFileEnd(); } catch (e2) {}
+return false;
+}
+}
 async function saveBackupFile(blob, fname, shareTitle, saveTypes) {
+try {
+if (window.MochiNative && MochiNative.saveFileBegin && MochiNative.saveFileChunk && MochiNative.saveFileEnd) {
+if (await saveViaShellBridge(blob, fname)) return 'ok';
+}
+} catch (e) { /* 原生桥失败再走网页兜底 */ }
 if (window.plus && window.plus.io) {
 impShow('正在导出…', '正在保存到下载目录…', 95);
 const mime = blob.type || (/\.json$/i.test(fname) ? 'application/json' : 'application/octet-stream');
