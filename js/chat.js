@@ -5422,7 +5422,16 @@ if (rec.type === 'voice') {
 const vname = String(text || '').split('|||')[0] || '';
 text = vname.replace(/\.[^.]+$/, '').trim() || '语音消息';
 }
-if (!text && !img && rec.special && rec.special !== 'read') text = '发来一条新消息，点开看看';
+if (!text && !img && rec.special && rec.special !== 'read') {
+const rp = rec.rpAmount || rec.rpWish;
+if (rp) text = '发来一个红包' + (rec.rpWish ? '：「' + rec.rpWish + '」' : '');
+else if (rec.giftName) text = '送了你一个礼物「' + rec.giftName + '」';
+else if (rec.flName) text = '送了你一束「' + rec.flName + '」';
+else if (rec.askQuestion) text = String(rec.askQuestion);
+else if (rec.cardTitle) text = String(rec.cardTitle);
+else if (rec.summary) text = String(rec.summary);
+else text = '发来一条新消息，点开看看';
+}
 return { text: text, img: img, imgSub: imgSub };
 }
 function showDeskMsg(rec) {

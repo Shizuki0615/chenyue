@@ -5633,7 +5633,7 @@ const FIX_SENTINELS = [
   // 判据换成记录自身的两个事实（in 侧内容 − 纯状态回声），预览说不出内容时补一句通用文案。
   // #663k 那支（心愿卡进角标/横幅）随之重锚到新的结构判据行。行为断言＝tools/verify-1347-badge-covers-cards.mjs。
   { name: '#1347a 未读角标与桌面横幅同由这一条判据驱动（脱钩＝角标涨了而桌面永远不吭声，或反之）', file: 'js/chat.js', needle: "if (notable && !rec.silent && (!chatVisible() || document.visibilityState === 'hidden')) {" },
-  { name: '#1347b 卡片预览说不出内容时的通用兜底句（删＝红包/礼物/送花这类正文不住在 rec.text 里的卡片又回到「屏上多一张卡而横幅与系统通知都不弹」）', file: 'js/chat.js', needle: "if (!text && !img && rec.special && rec.special !== 'read') text = '发来一条新消息，点开看看';" },
+  { name: '#1347b 卡片预览取具体内容（红包/礼物/送花/查岗），说不出才落通用兜底句（删＝通知又只剩「发来一条新消息」）', file: 'js/chat.js', needle: "if (!text && !img && rec.special && rec.special !== 'read') {" },
   { name: '#1347c 删除型：按卡片类型名挑收件的那层白名单不得回流（名单一复活＝名单外的卡片形态重新装死，正是本批报障本体；本行不重复那段代码文本＝删除型哨兵连注释也不许出现裸文本）', file: 'js/chat.js', needle: "(!rec.special || rec.special === 'poke'", absent: true },
   /* ==== 2026-09-27 #1349 荣耀畅玩40Plus(RKY-AN00)／夸克 10.18.6 实报「后面添加的头像，头像库里不知道为什么
      直接清空」＋「这个问题其他设备型号也有出现」「不要覆盖修改导致不同型号设备浏览器的 bug 反复出现」。

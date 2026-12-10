@@ -55,6 +55,20 @@ public class MainActivity extends Activity {
             return "granted";
         }
 
+        // #1690：状态栏电量跟随手机真实电量
+        @JavascriptInterface
+        public String battery() {
+            try {
+                android.os.BatteryManager bm = (android.os.BatteryManager) getSystemService(BATTERY_SERVICE);
+                if (bm == null) return "";
+                int p = bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY);
+                boolean charging = Build.VERSION.SDK_INT >= 23 && bm.isCharging();
+                return p + "," + (charging ? "1" : "0");
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
         // #1688：blob:/data: 下载（聊天记录导出、备份）转原生写 Downloads
         @JavascriptInterface
         public void saveFile(String name, String mime, String base64) {
@@ -145,6 +159,11 @@ public class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setGeolocationEnabled(true);
+
+        // #1692：壳里不再叠系统顶栏/手势条，交给页面自己的模拟状态栏
+        hideSystemBars();
+        web.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
+        web.setHorizontalScrollBarEnabled(false);
 
         web.addJavascriptInterface(new NotifyBridge(), "MochiNative");
 
@@ -250,7 +269,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 29) {
             web.post(() -> {
                 try {
-                    int w = Math.round(20 * getResources().getDisplayMetrics().density);
+                    int w = Math.round(32 * getResources().getDisplayMetrics().density);
                     web.setSystemGestureExclusionRects(java.util.Collections.singletonList(
                             new android.graphics.Rect(0, 0, w, web.getHeight())));
                 } catch (Exception ignored) {}
@@ -285,6 +304,35 @@ public class MainActivity extends Activity {
                         });
             } catch (Exception ignored) {}
         }
+    }
+
+    private void hideSystemBars() {
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                getWindow().setDecorFitsSystemWindows(false);
+                android.view.WindowInsetsController c = getWindow().getInsetsController();
+                if (c != null) {
+                    c.hide(android.view.WindowInsets.Type.statusBars()
+                            | android.view.WindowInsets.Type.navigationBars());
+                    c.setSystemBarsBehavior(
+                            android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                }
+            } else {
+                getWindow().getDecorView().setSystemUiVisibility(
+                        android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                        | android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) hideSystemBars();
     }
 
     private void askIgnoreBattery() {

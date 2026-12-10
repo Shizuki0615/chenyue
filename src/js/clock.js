@@ -9,6 +9,39 @@
   }
   update();
   setInterval(update, 15000); // 每 15 秒校准一次
+
+  // #1690：模拟状态栏电量跟随手机真实电量
+  // 壳（WebView）走原生桥 MochiNative.battery()；浏览器走 Battery Status API；都没有就保持静态。
+  const battFill = document.getElementById('sb-batt-fill');
+  function paintBatt(level, charging) {
+    if (!battFill) return;
+    const lv = Math.max(0, Math.min(1, Number(level) || 0));
+    const w = Math.max(1.2, Math.min(13, 1.2 + lv * 11.8));
+    battFill.setAttribute('width', w.toFixed(1));
+    battFill.setAttribute('fill', charging ? '#34c759' : (lv <= 0.2 ? '#ff3b30' : '#111111'));
+  }
+  let battBound = false;
+  function updateBatt() {
+    try {
+      if (window.MochiNative && typeof MochiNative.battery === 'function') {
+        const s = String(MochiNative.battery() || '');
+        const p = s.split(',');
+        const lv = Number(p[0]);
+        if (!isNaN(lv) && lv >= 0) { paintBatt(lv / 100, p[1] === '1'); return; }
+      }
+    } catch (e) {}
+    if (navigator.getBattery && !battBound) {
+      battBound = true;
+      navigator.getBattery().then(function (b) {
+        const paint = function () { paintBatt(b.level, b.charging); };
+        paint();
+        b.addEventListener('levelchange', paint);
+        b.addEventListener('chargingchange', paint);
+      }).catch(function () {});
+    }
+  }
+  updateBatt();
+  setInterval(updateBatt, 30000);
 })();
 
 // ===== v3.26.x：防骗+署名禁倒卖声明「运行时回填」——删掉源码/产物里的字也没用 =====

@@ -7196,7 +7196,17 @@ text = vname.replace(/\.[^.]+$/, '').trim() || '语音消息';
 // 一直不成立（实测：礼物卡角标 +1 而横幅不弹）。这里补一句不含卡片类型的通用文案：判据只有「这是
 // 聊天里新出的一条卡片」＋「预览说不出它的内容」两个事实，不按类型建表＝以后新增任何卡片形态要么
 // 自带可预览正文、要么落这句，绝不会再出现「屏上多了一张卡而任何地方都不吭声」。
-if (!text && !img && rec.special && rec.special !== 'read') text = '发来一条新消息，点开看看';
+// #1691：通知里要显示具体内容——按已知卡片字段取正文，不再一律「发来一条新消息」。
+if (!text && !img && rec.special && rec.special !== 'read') {
+const rp = rec.rpAmount || rec.rpWish;
+if (rp) text = '发来一个红包' + (rec.rpWish ? '：「' + rec.rpWish + '」' : '');
+else if (rec.giftName) text = '送了你一个礼物「' + rec.giftName + '」';
+else if (rec.flName) text = '送了你一束「' + rec.flName + '」';
+else if (rec.askQuestion) text = String(rec.askQuestion);
+else if (rec.cardTitle) text = String(rec.cardTitle);
+else if (rec.summary) text = String(rec.summary);
+else text = '发来一条新消息，点开看看';
+}
 return { text: text, img: img, imgSub: imgSub };
 }
 function showDeskMsg(rec) {
