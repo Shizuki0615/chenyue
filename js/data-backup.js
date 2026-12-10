@@ -673,20 +673,6 @@ impShow('正在导出…', '正在准备保存文件', 92);
 const saveRes = await saveBackupFile(blob, fname);
 impHide();
 if (saveRes === 'ok') { toast(doneText); return; }
-if (isWebViewShell() && !(window.MochiNative && (MochiNative.saveFileBegin || MochiNative.saveFile))) {
-if (window.openModal) {
-window.openModal('当前 App 壳不能直接保存文件', '', async function () {
-const ok = await copyBackupToClipboard(blob);
-toast(ok ? '备份文本已复制，请粘贴到备忘录/聊天里保存' : '复制失败：请改用「只备份文字」再导出一次');
-}, {
-noInput: true, big: true,
-staticText: coverText + '\n当前壳版本不支持直接保存文件，点「确定」把备份文本复制到剪贴板。\n请粘贴到备忘录 / 聊天 / 文件传输助手保存；重装新包后到「从剪贴板导入」粘贴回来。\n建议重新导出时选「只备份文字」，体积更小、复制更稳。'
-});
-} else {
-toast('当前壳不能直接保存，请改用「只备份文字」并复制文本');
-}
-return;
-}
 if (window.openModal) {
 window.openModal('备份已打包完成（' + sizeStr + '）', '', () => {
 afterDownloadAttempt(blob, fname, undefined, undefined,
@@ -935,52 +921,10 @@ if (r.ok) return r;
 }
 return { ok: false };
 }
-function isWebViewShell() {
-try { return /;\s*wv\)/i.test(navigator.userAgent || ''); } catch (e) { return false; }
-}
-async function copyTextToClipboard(text) {
-try {
-if (navigator.clipboard && navigator.clipboard.writeText) {
-await navigator.clipboard.writeText(text);
-return true;
-}
-} catch (e) {}
-try {
-const ta = document.createElement('textarea');
-ta.value = text;
-ta.style.position = 'fixed';
-ta.style.left = '-9999px';
-ta.style.top = '0';
-document.body.appendChild(ta);
-ta.focus();
-ta.select();
-const ok = document.execCommand('copy');
-ta.remove();
-return ok;
-} catch (e) { return false; }
-}
-async function copyBackupToClipboard(blob) {
-try {
-const txt = await blob.text();
-return await copyTextToClipboard(txt);
-} catch (e) { return false; }
-}
 async function saveViaShellBridge(blob, fname) {
 let opened = false;
 try {
-if (!window.MochiNative || !MochiNative.saveFileBegin) {
-if (window.MochiNative && MochiNative.saveFile) {
-const buf = await blob.arrayBuffer();
-const u8 = new Uint8Array(buf);
-let bin = '';
-for (let i = 0; i < u8.length; i += 0x8000) {
-bin += String.fromCharCode.apply(null, u8.subarray(i, Math.min(i + 0x8000, u8.length)));
-}
-MochiNative.saveFile(fname, blob.type || 'application/octet-stream', btoa(bin));
-return true;
-}
-return false;
-}
+if (!window.MochiNative || !MochiNative.saveFileBegin) return false;
 opened = !!MochiNative.saveFileBegin(fname, blob.type || 'application/octet-stream');
 if (!opened) return false;
 const buf = await blob.arrayBuffer();
@@ -2044,21 +1988,6 @@ staticText: '完整备份：按备份文件恢复全部数据（会覆盖本机�
 '两种都能读「导出数据」产生的备份文件；仅聊天记录还会识别单桌导出的聊天文件。\n' +
 '选文件时若弹出来的是相册，请在选择器里切到「文件／存储空间」再选——备份是 .json 文件。'
 });
-});
-}
-const pasteRow = document.getElementById('row-import-paste');
-if (pasteRow && window.openModal) {
-pasteRow.addEventListener('click', function () {
-window.openModal('粘贴备份文本', '', function (text) {
-const t = String(text || '').trim();
-if (!t) { toast('没有粘贴内容'); return; }
-try {
-const f = new File([t], 'pasted-backup.json', { type: 'application/json' });
-doImport(f);
-} catch (e) {
-toast('粘贴内容无法识别为备份');
-}
-}, { textarea: true, big: true, textareaPlaceholder: '把之前复制的备份 JSON 粘贴到这里' });
 });
 }
 function pickImportFile() {
