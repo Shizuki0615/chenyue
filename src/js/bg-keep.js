@@ -304,13 +304,16 @@
     kaTeardownTransducer();
     const src = kaCustomAudio || ensureKeepAudioDataUrl();
     if (!src) return false;
-    // #1694：恢复「不抢其他 App 声音」——该开关开着时后台也用 WebAudio（不占媒体通道），
-    // 不再强制切真实媒体元素。代价是后台被系统挂起的概率变高，这是开关本身写明的取舍。
-    let t = kaNoDuckNow() ? kaMakeWebAudioKeep() : kaMakeMediaKeep();
-    if (!t) { kaWaBroken = true; t = kaMakeMediaKeep(); } // #1489④ 环境不支持＝静默回落，保活不因新档而死
+    // #1695：保活统一用真实媒体元素（WebAudio 后台会被挂起＝收不到消息）；
+    // 「不抢其他 App 的声音」开着时把它静音（muted + volume 0）——静音不申请音频焦点，
+    // 不压低别人，同时仍保留一条媒体管线尽量避免页面被冻结。
+    let t = kaMakeMediaKeep();
+    if (!t) { kaWaBroken = true; t = kaMakeMediaKeep(); }
     keepAudio = t;
-    kaSetToneLevel(level || KA_VOL_BASE); // #1374a：档位只有一个写入方；#724 基础档＋#1374b visible⇒0／hidden⇒该档
+    kaSetToneLevel(level || KA_VOL_BASE);
     t.arm(src);
+    try { t.el.muted = !kaCustomAudio && kaNoDuckNow(); } catch (e) {}
+    kaApplyToneVolume();
     return true;
   }
   // #1489：开关当场生效（不用等重启页面）。resetBase＝清除自定义音频时回 #724 基础档。
@@ -534,7 +537,10 @@
   function kaApplyToneVolume() {
     try {
       if (!keepAudio || !keepAudio.el) return;
-      keepAudio.el.volume = kaCustomAudio ? 1 : (kaVisibleNow() ? 0 : kaToneLevel);
+      // #1695：不抢声音＝静音媒体，音量恒 0 且 muted，绝不申请音频焦点
+      const mute = !kaCustomAudio && kaNoDuckNow();
+      keepAudio.el.muted = mute;
+      keepAudio.el.volume = kaCustomAudio ? 1 : (mute || kaVisibleNow() ? 0 : kaToneLevel);
     } catch (e) {}
   }
   function kaSetToneLevel(v) { kaToneLevel = v; kaApplyToneVolume(); }

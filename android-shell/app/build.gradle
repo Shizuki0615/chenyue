@@ -10,6 +10,16 @@ android {
     namespace 'com.mochi.shell'
     compileSdk 34
 
+    // 固定签名：每次 CI 构建都用同一把 key，否则覆盖安装会因签名不一致失败
+    signingConfigs {
+        stable {
+            storeFile file('../keystore/mochi.jks')
+            storePassword 'mochi2026'
+            keyAlias 'mochi'
+            keyPassword 'mochi2026'
+        }
+    }
+
     defaultConfig {
         applicationId "com.mochi.shell"
         minSdk 24
@@ -23,7 +33,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            signingConfig signingConfigs.stable
+        }
         release {
+            signingConfig signingConfigs.stable
             minifyEnabled false
         }
     }

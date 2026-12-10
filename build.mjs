@@ -5823,7 +5823,7 @@ const FIX_SENTINELS = [
   //   配套行为尺＝tools/verify-1374-music-audio-owner.mjs（25 断言，红侧读数即症状本体）；
   //   同批重锚 tools/verify-bg-freeze.mjs 的 T5（旧写法把那条单向短路当「实效核验」证据）＋ T5b 新增、
   //   tools/verify-keep-audio.mjs 的两支音量锚（旧写法把「volume = 常数」那一行本身当证据）。
-  { name: '#1374a 保活音量只有一个写入方：自定义原音量／前台 0／后台该档（三态在一条表达式里，缺任何一态＝要么打扰要么豁免丢）', file: 'js/bg-keep.js', needle: 'keepAudio.el.volume = kaCustomAudio ? 1 : (kaVisibleNow() ? 0 : kaToneLevel);' },
+  { name: '#1374a 保活音量只有一个写入方：自定义原音量／不抢声音静音／前台 0／后台该档（四态在一条表达式里）', file: 'js/bg-keep.js', needle: 'keepAudio.el.volume = kaCustomAudio ? 1 : (mute || kaVisibleNow() ? 0 : kaToneLevel);' },
   { name: '#1374b 前台静音闸的换档时机＝可见性变化本身（删＝只在启动那刻定档，回前台后仍一路常播＝用户所见「站内嘟嘟」）', file: 'js/bg-keep.js', needle: "document.addEventListener('visibilitychange', function () { kaApplyToneVolume(); });" },
   { name: '#1374c 让位判据先读元素真值、意图标志只作退路（旧短路＝元素在响而标志还是 false 时判成「没在播」＝两路音频同时出声）', file: 'js/bg-keep.js', needle: 'try { return !!window.__musicPlaying; } catch (e) { return false; }' },
   { name: '#1374d 假死自愈真起播（#780 那条写成元素上没有的方法名＝自愈从未跑过＝歌不响而「后台保活」条霸着媒体条）', file: 'js/bg-keep.js', needle: 'const pr = m.el.play();' },
