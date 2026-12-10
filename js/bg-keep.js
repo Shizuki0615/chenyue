@@ -32,7 +32,6 @@ function kaCustomOn() { try { return gGet('__ka-audio-on') === '1'; } catch (e) 
 function kaAudioLabel() { return (kaCustomAudio || kaCustomOn()) ? '自定义音频' : '默认静音音频'; }
 function kaApplyCustomAudio() {
 if (!kaCustomAudio || !keepAudio || !keepAudio.el) return;
-if (keepAudio.mode === KA_MODE_WA) { kaSwapTransducer(); return; }
 try {
 if (keepAudio.el.src !== kaCustomAudio) {
 keepAudio.el.src = kaCustomAudio;
@@ -121,91 +120,16 @@ let keepInterval = null;
 let keepEnabled = false;
 let keepUserTouched = false; // v3.26.x #88：本会话用户手动动过保活开关 → 回填后不重读覆盖
 let wakeSentinel = null; // v3.5.131：模块级，供 stopKeepAlive 释放
-const KA_MODE_MEDIA = '媒体元素(占媒体通道)', KA_MODE_WA = 'WebAudio(不占媒体通道)';
+const KA_MODE_MEDIA = '媒体元素(占媒体通道)';
 function kaNoDuckSaved() { try { const v = gGet('__ka-noduck'); return v === null ? true : v === '1'; } catch (e) { return true; } }
 function kaCustomWanted() { return !!kaCustomAudio || kaCustomOn(); }
-let kaWaBroken = false; // #1489：本会话 WebAudio 路失败过（无 ctx／解码被拒）→ 不再反复试，留在媒体元素
-function kaNoDuckNow() { return kaNoDuckSaved() && !kaCustomWanted() && !kaWaBroken; }
+function kaNoDuckNow() { return kaNoDuckSaved() && !kaCustomWanted(); }
 function kaOnPlayEdge() { kaMarkPlayed(); }
 function kaOnPauseEdge() {
 if (!keepEnabled || !keepAudio || !keepAudio.el || musicNowPlaying()) return;
 if (kaTimer) return; // 已在退避轨道
 if (kaYieldStealFocus()) return; // #924：隐藏期被外部抢走焦点＝用户正在听歌/看视频，不回抢
 kaSchedule(); // 连击计数由 kaSchedule 内部递增
-}
-let kaWaCtx = null, kaWaGain = null, kaWaSrc = null, kaWaBuf = null, kaWaVol = 0, kaWaPaused = true, kaWaErr = '';
-function kaWaDecode(cb) {
-if (kaWaBuf) { cb(true); return; }
-if (!kaWaCtx || !KEEP_AUDIO_WAV) { kaWaErr = 'no wav/ctx'; cb(false); return; }
-let done = false;
-const fin = function (ok) { if (done) return; done = true; cb(!!ok); };
-try {
-if (!kaWaGain) { kaWaGain = kaWaCtx.createGain(); kaWaGain.connect(kaWaCtx.destination); }
-const ab = KEEP_AUDIO_WAV.slice(0);
-const p = kaWaCtx.decodeAudioData(ab, function (b) { if (b) kaWaBuf = b; fin(!!b); },
-function () { kaWaErr = 'decode rejected'; fin(false); });
-if (p && p.then) p.then(function (b) { if (b) kaWaBuf = b; fin(!!b); }, function () { kaWaErr = 'decode threw'; fin(false); });
-} catch (e) { kaWaErr = String((e && e.message) || e); fin(false); }
-}
-function kaWaStopSrc() {
-try { if (kaWaSrc) { kaWaSrc.onended = null; kaWaSrc.stop(); } } catch (e) {}
-try { if (kaWaSrc) kaWaSrc.disconnect(); } catch (e) {}
-kaWaSrc = null;
-}
-function kaWaStart() {
-return new Promise(function (res, rej) {
-if (!keepEnabled) { rej(new Error('keep off')); return; }
-if (musicNowPlaying()) { res(); return; } // v3.10.x 让位语义与 playIt 的早退一致（不抢，等收回）
-const run = function () {
-try {
-if (kaWaCtx.state !== 'running') { rej(new Error('ctx ' + kaWaCtx.state)); return; } // 自动播放策略未解锁＝如实报错，交给既有退避／首次交互补播
-kaWaStopSrc();
-const s = kaWaCtx.createBufferSource();
-s.buffer = kaWaBuf; s.loop = true; s.connect(kaWaGain); s.start(0);
-kaWaSrc = s; kaWaPaused = false;
-kaApplyToneVolume(); // #1374a：转子换完仍由唯一落点档位说了算（前台＝0）
-kaOnPlayEdge();
-res();
-} catch (e) { rej(e); }
-};
-kaWaDecode(function (ok) {
-if (!ok) { kaWaBroken = true; kaFallbackToMedia(); rej(new Error(kaWaErr || 'decode fail')); return; } // #1489④：解码路不通＝本会话不再试，并当场换回媒体元素（保活绝不因新档而死）
-try {
-const rp = kaWaCtx.state === 'running' ? null : kaWaCtx.resume();
-if (rp && rp.then) rp.then(function () { run(); }, function () { run(); });
-else run();
-} catch (e) { run(); }
-});
-});
-}
-function kaFallbackToMedia() {
-if (!keepEnabled || !keepAudio || keepAudio.mode !== KA_MODE_WA) return;
-if (!kaBuildTransducer(kaToneLevel)) return;
-setKeepMediaSession();
-if (!musicNowPlaying()) { try { const p = keepAudio.el.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
-}
-function kaWaKill() {
-kaWaStopSrc();
-try { if (kaWaCtx && kaWaCtx.close) kaWaCtx.close(); } catch (e) {}
-kaWaCtx = null; kaWaGain = null; kaWaBuf = null; kaWaPaused = true;
-}
-function kaMakeWebAudioKeep() {
-const AC = window.AudioContext || window.webkitAudioContext;
-if (!AC) return null;
-if (!kaWaCtx) { try { kaWaCtx = new AC(); } catch (e) { return null; } }
-const el = {
-loop: true,
-get paused() { return kaWaPaused; },
-set paused(v) { kaWaPaused = !!v; },
-get volume() { return kaWaVol; },
-set volume(v) { kaWaVol = v; try { if (kaWaGain) kaWaGain.gain.value = v; } catch (e) {} },
-get src() { return 'webaudio:' + (kaWaBuf ? 'decoded' : 'pending'); },
-set src(_v) {}, // 自定义音频绝不吃这条通道（#1489④ 由 kaCustomWanted 把转子换成媒体元素）
-play: function () { return kaWaStart(); },
-pause: function () { if (kaWaSrc || !kaWaPaused) { kaWaStopSrc(); kaWaPaused = true; kaOnPauseEdge(); } },
-removeAttribute: function () {}, load: function () {}, setAttribute: function () {}, addEventListener: function () {}
-};
-return { el: el, mode: KA_MODE_WA, arm: function () {}, kill: kaWaKill };
 }
 function kaMakeMediaKeep() {
 const keepEl = document.createElement('audio');
@@ -225,8 +149,8 @@ function kaBuildTransducer(level) {
 kaTeardownTransducer();
 const src = kaCustomAudio || ensureKeepAudioDataUrl();
 if (!src) return false;
-let t = kaMakeMediaKeep();
-if (!t) { kaWaBroken = true; t = kaMakeMediaKeep(); }
+const t = kaMakeMediaKeep();
+if (!t) return false;
 keepAudio = t;
 kaSetToneLevel(level || KA_VOL_BASE);
 t.arm(src);
@@ -355,7 +279,7 @@ setTimeout(syncKeepForMusic, 0);
 } catch (e) {}
 })();
 const KA_VOL_BASE = 0.2, KA_VOL_MAX = 0.35;
-let KEEP_AUDIO_DATAURL = '', KEEP_AUDIO_WAV = null;
+let KEEP_AUDIO_DATAURL = '';
 let kaToneLevel = KA_VOL_BASE; // #724 分级读数：断流命中一次升 KA_VOL_MAX，本会话不回改
 function kaVisibleNow() { try { return document.visibilityState === 'visible'; } catch (e) { return false; } }
 function kaApplyToneVolume() {
@@ -393,11 +317,10 @@ const v = Math.sin(2 * Math.PI * freq * (i / sr)) * amp;
 dv.setInt16(44 + i * 2, Math.round(v * 32767), true);
 }
 const bytes = new Uint8Array(buf);
-KEEP_AUDIO_WAV = buf; // #1489：WebAudio 转子要 ArrayBuffer 本体（媒体元素那份走 dataURL）
 let bin = '';
 for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
 KEEP_AUDIO_DATAURL = 'data:audio/wav;base64,' + btoa(bin);
-} catch (e) { KEEP_AUDIO_DATAURL = ''; KEEP_AUDIO_WAV = null; }
+} catch (e) { KEEP_AUDIO_DATAURL = ''; }
 return KEEP_AUDIO_DATAURL;
 }
 function musicIntentPlaying() { try { return !!window.__musicWantPlay; } catch (e) { return false; } }
@@ -751,10 +674,9 @@ return {
 keep: keepEnabled,
 notify: notifyEnabled,
 perm: ('Notification' in window) ? Notification.permission : 'unsupported',
-anchor: keepAudio ? (keepAudio.mode || '?') : null,
+anchor: keepAudio ? (kaNoDuckNow() ? '静音媒体元素(不占媒体通道)' : (keepAudio.mode || '?')) : null,
 noduck: kaNoDuckNow(),
-duckIn: { saved: kaNoDuckSaved(), custom: kaCustomWanted(), broken: kaWaBroken },
-waErr: kaWaBroken ? (kaWaErr || 'webaudio unavailable') : '',
+duckIn: { saved: kaNoDuckSaved(), custom: kaCustomWanted() },
 audio: audio,
 ms: ms,
 music: music,

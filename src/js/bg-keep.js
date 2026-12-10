@@ -57,10 +57,6 @@
   function kaAudioLabel() { return (kaCustomAudio || kaCustomOn()) ? '自定义音频' : '默认静音音频'; }
   function kaApplyCustomAudio() {
     if (!kaCustomAudio || !keepAudio || !keepAudio.el) return;
-    // #1489④：用户上传的保活音频是「要出声」的主动选择，恒走媒体元素。自定义音频到货时若正走
-    // WebAudio 通道（它是异步从 IDB 取回的，可能晚于 startKeepAlive），当场换转子——换完
-    // keepAudio 已是媒体元素且已挂上这份 src，不再走下面的 diff。
-    if (keepAudio.mode === KA_MODE_WA) { kaSwapTransducer(); return; }
     try {
       if (keepAudio.el.src !== kaCustomAudio) {
         keepAudio.el.src = kaCustomAudio;
@@ -185,11 +181,10 @@
   //     个别只认媒体条豁免的内核若后台收消息变差，一键切回即可，不必等改版；
   //   ④ 用户上传的自定义保活音频（v3.44.x 白噪音/助眠）是「要出声」的主动选择，恒走媒体元素；
   //     没有 AudioContext／解码失败→静默回落媒体元素＝保活绝不因新档而当场死掉。
-  const KA_MODE_MEDIA = '媒体元素(占媒体通道)', KA_MODE_WA = 'WebAudio(不占媒体通道)';
+  const KA_MODE_MEDIA = '媒体元素(占媒体通道)';
   function kaNoDuckSaved() { try { const v = gGet('__ka-noduck'); return v === null ? true : v === '1'; } catch (e) { return true; } }
   function kaCustomWanted() { return !!kaCustomAudio || kaCustomOn(); }
-  let kaWaBroken = false; // #1489：本会话 WebAudio 路失败过（无 ctx／解码被拒）→ 不再反复试，留在媒体元素
-  function kaNoDuckNow() { return kaNoDuckSaved() && !kaCustomWanted() && !kaWaBroken; }
+  function kaNoDuckNow() { return kaNoDuckSaved() && !kaCustomWanted(); }
 
   // #1489①：两条转子共用的边沿——原样搬自 startKeepAlive 的 play/pause 监听（语义零改）
   function kaOnPlayEdge() { kaMarkPlayed(); }
@@ -200,87 +195,6 @@
     kaSchedule(); // 连击计数由 kaSchedule 内部递增
   }
 
-  // ===== #1489② WebAudio 转子：同一颗近静音样本，换个出声的孔（不建媒体元素＝不占媒体通道）=====
-  let kaWaCtx = null, kaWaGain = null, kaWaSrc = null, kaWaBuf = null, kaWaVol = 0, kaWaPaused = true, kaWaErr = '';
-  function kaWaDecode(cb) {
-    if (kaWaBuf) { cb(true); return; }
-    if (!kaWaCtx || !KEEP_AUDIO_WAV) { kaWaErr = 'no wav/ctx'; cb(false); return; }
-    let done = false;
-    const fin = function (ok) { if (done) return; done = true; cb(!!ok); };
-    try {
-      if (!kaWaGain) { kaWaGain = kaWaCtx.createGain(); kaWaGain.connect(kaWaCtx.destination); }
-      // decodeAudioData 只认 ArrayBuffer：交 TypedArray 视图会当场 throw（无头实测「decode threw」＝
-      // 新通道一次都没跑起来，全靠回落那一发才没把保活弄死）。每次交整块副本＝原件留着可反复解，
-      // 因为解码会 detach 传进去的那块 buffer。
-      const ab = KEEP_AUDIO_WAV.slice(0);
-      const p = kaWaCtx.decodeAudioData(ab, function (b) { if (b) kaWaBuf = b; fin(!!b); },
-        function () { kaWaErr = 'decode rejected'; fin(false); });
-      if (p && p.then) p.then(function (b) { if (b) kaWaBuf = b; fin(!!b); }, function () { kaWaErr = 'decode threw'; fin(false); });
-    } catch (e) { kaWaErr = String((e && e.message) || e); fin(false); }
-  }
-  function kaWaStopSrc() {
-    try { if (kaWaSrc) { kaWaSrc.onended = null; kaWaSrc.stop(); } } catch (e) {}
-    try { if (kaWaSrc) kaWaSrc.disconnect(); } catch (e) {}
-    kaWaSrc = null;
-  }
-  function kaWaStart() {
-    return new Promise(function (res, rej) {
-      if (!keepEnabled) { rej(new Error('keep off')); return; }
-      if (musicNowPlaying()) { res(); return; } // v3.10.x 让位语义与 playIt 的早退一致（不抢，等收回）
-      const run = function () {
-        try {
-          if (kaWaCtx.state !== 'running') { rej(new Error('ctx ' + kaWaCtx.state)); return; } // 自动播放策略未解锁＝如实报错，交给既有退避／首次交互补播
-          kaWaStopSrc();
-          const s = kaWaCtx.createBufferSource();
-          s.buffer = kaWaBuf; s.loop = true; s.connect(kaWaGain); s.start(0);
-          kaWaSrc = s; kaWaPaused = false;
-          kaApplyToneVolume(); // #1374a：转子换完仍由唯一落点档位说了算（前台＝0）
-          kaOnPlayEdge();
-          res();
-        } catch (e) { rej(e); }
-      };
-      kaWaDecode(function (ok) {
-        if (!ok) { kaWaBroken = true; kaFallbackToMedia(); rej(new Error(kaWaErr || 'decode fail')); return; } // #1489④：解码路不通＝本会话不再试，并当场换回媒体元素（保活绝不因新档而死）
-        try {
-          const rp = kaWaCtx.state === 'running' ? null : kaWaCtx.resume();
-          if (rp && rp.then) rp.then(function () { run(); }, function () { run(); });
-          else run();
-        } catch (e) { run(); }
-      });
-    });
-  }
-  // #1489④：WebAudio 这条路不通（内核没有 / 样本解不开）＝当场把转子换回媒体元素并起播。
-  // 注意 ctx.state 停在 suspended（自动播放策略还没解锁）不算这条路坏——那是既有退避＋
-  // 首次交互补播负责的场景，与媒体元素被 NotAllowedError 拒掉一模一样，不回落。
-  function kaFallbackToMedia() {
-    if (!keepEnabled || !keepAudio || keepAudio.mode !== KA_MODE_WA) return;
-    if (!kaBuildTransducer(kaToneLevel)) return;
-    setKeepMediaSession();
-    if (!musicNowPlaying()) { try { const p = keepAudio.el.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
-  }
-  function kaWaKill() {
-    kaWaStopSrc();
-    try { if (kaWaCtx && kaWaCtx.close) kaWaCtx.close(); } catch (e) {}
-    kaWaCtx = null; kaWaGain = null; kaWaBuf = null; kaWaPaused = true;
-  }
-  function kaMakeWebAudioKeep() {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    if (!kaWaCtx) { try { kaWaCtx = new AC(); } catch (e) { return null; } }
-    const el = {
-      loop: true,
-      get paused() { return kaWaPaused; },
-      set paused(v) { kaWaPaused = !!v; },
-      get volume() { return kaWaVol; },
-      set volume(v) { kaWaVol = v; try { if (kaWaGain) kaWaGain.gain.value = v; } catch (e) {} },
-      get src() { return 'webaudio:' + (kaWaBuf ? 'decoded' : 'pending'); },
-      set src(_v) {}, // 自定义音频绝不吃这条通道（#1489④ 由 kaCustomWanted 把转子换成媒体元素）
-      play: function () { return kaWaStart(); },
-      pause: function () { if (kaWaSrc || !kaWaPaused) { kaWaStopSrc(); kaWaPaused = true; kaOnPauseEdge(); } },
-      removeAttribute: function () {}, load: function () {}, setAttribute: function () {}, addEventListener: function () {}
-    };
-    return { el: el, mode: KA_MODE_WA, arm: function () {}, kill: kaWaKill };
-  }
   function kaMakeMediaKeep() {
     // v3.5.160：保活音频用 <audio> 元素循环播放——媒体通知条才会显示；v3.44.x：优先用户上传
     const keepEl = document.createElement('audio');
@@ -307,8 +221,8 @@
     // #1695：保活统一用真实媒体元素（WebAudio 后台会被挂起＝收不到消息）；
     // 「不抢其他 App 的声音」开着时把它静音（muted + volume 0）——静音不申请音频焦点，
     // 不压低别人，同时仍保留一条媒体管线尽量避免页面被冻结。
-    let t = kaMakeMediaKeep();
-    if (!t) { kaWaBroken = true; t = kaMakeMediaKeep(); }
+    const t = kaMakeMediaKeep();
+    if (!t) return false;
     keepAudio = t;
     kaSetToneLevel(level || KA_VOL_BASE);
     t.arm(src);
@@ -513,7 +427,7 @@
   // #1489：同一颗样本留两份出口——dataURL 给 <audio> 媒体元素，RAW 字节给 WebAudio 转子
   // （直接 decodeAudioData 手上的 PCM，省一次 base64 往返；交出去的是 slice 副本，
   //  因为 decodeAudioData 会 detach 传入的 ArrayBuffer，原件要留着可反复解）。
-  let KEEP_AUDIO_DATAURL = '', KEEP_AUDIO_WAV = null;
+  let KEEP_AUDIO_DATAURL = '';
   // ================= #1374b/#1374c 唯一音量写入方 + 前台静音闸 =================
   // FIX 2026-09-28 #1374b（用户实报「安卓 iQOO10／Chrome：网站内播放音乐的时候一直有嘟嘟声，
   //   一直边放音乐边嘟嘟响，是其他音频设置混进来了，而不是只有音乐的声音」，并明说
@@ -608,11 +522,10 @@
         dv.setInt16(44 + i * 2, Math.round(v * 32767), true);
       }
       const bytes = new Uint8Array(buf);
-      KEEP_AUDIO_WAV = buf; // #1489：WebAudio 转子要 ArrayBuffer 本体（媒体元素那份走 dataURL）
       let bin = '';
       for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
       KEEP_AUDIO_DATAURL = 'data:audio/wav;base64,' + btoa(bin);
-    } catch (e) { KEEP_AUDIO_DATAURL = ''; KEEP_AUDIO_WAV = null; }
+    } catch (e) { KEEP_AUDIO_DATAURL = ''; }
     return KEEP_AUDIO_DATAURL;
   }
 
@@ -1096,12 +1009,9 @@
       perm: ('Notification' in window) ? Notification.permission : 'unsupported',
       // #1489：把「这口气从哪个孔出」摊进诊断——作者下一份诊断单能直接看出保活此刻占不占媒体通道
       // （锚=媒体元素(占媒体通道) ＝会压低别的 App；锚=WebAudio(不占媒体通道) ＝不抢）。
-      anchor: keepAudio ? (keepAudio.mode || '?') : null,
+      anchor: keepAudio ? (kaNoDuckNow() ? '静音媒体元素(不占媒体通道)' : (keepAudio.mode || '?')) : null,
       noduck: kaNoDuckNow(),
-      // #1489：三个判据输入一并给出——「为什么这次走的是元素路」必须能从诊断单直接判出来
-      // （档没开／有自定义音频／这条路坏过），否则下次真机报障还是只能靠猜。
-      duckIn: { saved: kaNoDuckSaved(), custom: kaCustomWanted(), broken: kaWaBroken },
-      waErr: kaWaBroken ? (kaWaErr || 'webaudio unavailable') : '',
+      duckIn: { saved: kaNoDuckSaved(), custom: kaCustomWanted() },
       audio: audio,
       ms: ms,
       music: music,

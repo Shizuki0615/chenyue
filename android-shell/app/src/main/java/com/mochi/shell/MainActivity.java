@@ -383,15 +383,6 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {}
     }
 
-    private void applyGestureExclusion() {
-        if (Build.VERSION.SDK_INT < 29 || web == null) return;
-        // #1693：不再拦截系统侧滑——拦截后手势完全没反应。侧滑交给系统返回，
-        // 再由 goBackInApp() 走页面自己的返回栈（关浮层/退页/桌面退出）。
-        web.post(() -> {
-            try { web.setSystemGestureExclusionRects(java.util.Collections.emptyList()); } catch (Exception ignored) {}
-        });
-    }
-
     // 壳的返回键/侧滑统一走页面自己的返回逻辑（mochiNativeBack 返回 exit 才真退出）
     private void goBackInApp() {
         if (web == null) { finish(); return; }
@@ -445,10 +436,7 @@ public class MainActivity extends Activity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) {
-            hideSystemBars();
-            applyGestureExclusion();
-        }
+        if (hasFocus) hideSystemBars();
     }
 
     private void askIgnoreBattery() {
