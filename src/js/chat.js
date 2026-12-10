@@ -7119,7 +7119,7 @@ notifyT = notifyT + ' ' + phOf();
 const isHidden = opts.isHidden === true;
 if (isHidden) {
 if (window.bgNotifyCheck) {
-window.bgNotifyCheck(notifyT, opts.deliveredAt || Date.now(), { name: opts.name, img: opts.img, av: opts.av, avFixed: opts.avFixed === true, deliveredAt: opts.deliveredAt || 0, msgTs: opts.msgTs || 0, kind: opts.notifyKind || 'msg', cid: opts.notifyCid || '' });
+window.bgNotifyCheck(notifyT, opts.deliveredAt || Date.now(), { name: opts.name, img: opts.img, av: opts.av, avFixed: opts.avFixed === true, deliveredAt: opts.deliveredAt || 0, msgTs: opts.msgTs || 0, kind: opts.notifyKind || 'msg', cid: opts.notifyCid || '', special: opts.special || '', force: opts.special === 'poke' });
 }
 return;
 }
@@ -7214,11 +7214,11 @@ const info = extractDeskMsg(rec);
 const name = chatPartnerName();
 const isHidden = document.visibilityState === 'hidden';
 if (isHidden) {
-showDeskPopup({ name: name, text: info.text, type: rec.type, img: info.img, imgSub: info.imgSub, msgTs: rec.ts || 0, isHidden: true });
+showDeskPopup({ name: name, text: info.text, type: rec.type, img: info.img, imgSub: info.imgSub, msgTs: rec.ts || 0, isHidden: true, special: rec.special });
 return;
 }
 if (chatVisible()) return;
-showDeskPopup({ name: name, text: info.text, type: rec.type, img: info.img, imgSub: info.imgSub, msgTs: rec.ts || 0, deliveredAt: rec.dAt || 0, isHidden: false });
+showDeskPopup({ name: name, text: info.text, type: rec.type, img: info.img, imgSub: info.imgSub, msgTs: rec.ts || 0, deliveredAt: rec.dAt || 0, isHidden: false, special: rec.special });
 }
 function hideDeskMsg() {
 clearTimeout(deskMsgTimer);
@@ -7555,7 +7555,9 @@ try { if (isPendingCardRec(rec)) flushPersistNow(); } catch (ePC) {}
 	// in；②「它是不是纯状态回声」——已读回执不是内容，其余（含以后新增的任何卡片形态）一律算内容。
 	// 类型名一个不看＝以后新增任何卡片形态自动被覆盖，不再往名单里补名字（#660 补 wish 那一类
 	// 逐例打补丁，本批把这层名单整撤）。
-	const notable = rec.side === 'in' && rec.special !== 'read';
+	// #1701：心意币申请卡（special='askcoin'）只是账本回执，不算「新消息」——
+	// 不进未读角标、不弹桌面横幅、不发系统通知、不进「收到 N 条」汇总。
+	const notable = rec.side === 'in' && rec.special !== 'read' && rec.special !== 'askcoin';
 	// v3.19.x：rec.silent（psync 跨桌面补投递）——消息进聊天+未读角标，但不触发
 	// 桌面横幅/系统通知：补投递的是同步队列里其他时刻/其他桌面的旧内容，弹通知
 	// 会形成"一堆看过的消息重叠弹窗 + 错误联系人名"

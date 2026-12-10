@@ -5361,7 +5361,7 @@ notifyT = notifyT + ' ' + phOf();
 const isHidden = opts.isHidden === true;
 if (isHidden) {
 if (window.bgNotifyCheck) {
-window.bgNotifyCheck(notifyT, opts.deliveredAt || Date.now(), { name: opts.name, img: opts.img, av: opts.av, avFixed: opts.avFixed === true, deliveredAt: opts.deliveredAt || 0, msgTs: opts.msgTs || 0, kind: opts.notifyKind || 'msg', cid: opts.notifyCid || '' });
+window.bgNotifyCheck(notifyT, opts.deliveredAt || Date.now(), { name: opts.name, img: opts.img, av: opts.av, avFixed: opts.avFixed === true, deliveredAt: opts.deliveredAt || 0, msgTs: opts.msgTs || 0, kind: opts.notifyKind || 'msg', cid: opts.notifyCid || '', special: opts.special || '', force: opts.special === 'poke' });
 }
 return;
 }
@@ -5439,11 +5439,11 @@ const info = extractDeskMsg(rec);
 const name = chatPartnerName();
 const isHidden = document.visibilityState === 'hidden';
 if (isHidden) {
-showDeskPopup({ name: name, text: info.text, type: rec.type, img: info.img, imgSub: info.imgSub, msgTs: rec.ts || 0, isHidden: true });
+showDeskPopup({ name: name, text: info.text, type: rec.type, img: info.img, imgSub: info.imgSub, msgTs: rec.ts || 0, isHidden: true, special: rec.special });
 return;
 }
 if (chatVisible()) return;
-showDeskPopup({ name: name, text: info.text, type: rec.type, img: info.img, imgSub: info.imgSub, msgTs: rec.ts || 0, deliveredAt: rec.dAt || 0, isHidden: false });
+showDeskPopup({ name: name, text: info.text, type: rec.type, img: info.img, imgSub: info.imgSub, msgTs: rec.ts || 0, deliveredAt: rec.dAt || 0, isHidden: false, special: rec.special });
 }
 function hideDeskMsg() {
 clearTimeout(deskMsgTimer);
@@ -5667,7 +5667,7 @@ return false;
 };
 saveMsgs();
 try { if (isPendingCardRec(rec)) flushPersistNow(); } catch (ePC) {}
-const notable = rec.side === 'in' && rec.special !== 'read';
+const notable = rec.side === 'in' && rec.special !== 'read' && rec.special !== 'askcoin';
 if (notable && !rec.silent && (!chatVisible() || document.visibilityState === 'hidden')) {
 if (!chatVisible()) incChatUnread();
 showDeskMsg(rec);

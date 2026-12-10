@@ -3277,7 +3277,7 @@ const FIX_SENTINELS = [
   // #1347 重锚（同名换 needle＝合法重锚，不是缩尺）：#663k 当年把 wish 补进【卡片类型名白名单】，
   // 本批把那层名单整撤了、换成结构判据（in 侧内容 − 纯状态回声），心愿卡由这条更宽的判据包住。针
   // 随之指向新判据那一行——名单复活（＝名单外的卡片又装死）时这一行消失，照样拦得住。
-  { name: '#663k TA 心愿卡并入「值得提醒」消息（删＝心愿只静静躺在聊天里，未读角标与桌面横幅都不提；#1347 起这条契约由整类结构判据承接，needle 随之换锚）', file: 'js/chat.js', needle: "const notable = rec.side === 'in' && rec.special !== 'read';" },
+  { name: '#663k TA 心愿卡并入「值得提醒」消息（删＝心愿只静静躺在聊天里，未读角标与桌面横幅都不提；#1347 起这条契约由整类结构判据承接，needle 随之换锚）', file: 'js/chat.js', needle: "const notable = rec.side === 'in' && rec.special !== 'read' && rec.special !== 'askcoin';" },
   { name: '#663l 收藏快照覆盖心愿卡（删＝卡片心形点了没反应，同 #v3.28.x 那批漏网）', file: 'js/chat.js', needle: "else if (special === 'wish') { q = (rec.wishGiftName" },
   { name: '#663m 心愿卡按钮样式（删＝【送 TA】退化成浏览器默认按钮）', file: 'css/market.css', needle: '.msg-wish-buy {' },
   { name: '#663n 心愿卡深色适配（删＝深色下标签/已送出小字对比度不足）', file: 'css/market.css', needle: '[data-theme="dark"] .msg-wish-tag' },
