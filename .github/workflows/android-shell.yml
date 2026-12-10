@@ -10,6 +10,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
 
@@ -18,17 +21,25 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
-      - name: 安装 SDK 平台
-        run: sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
+      # 不再用 android-actions/setup-android（它的 sdkmanager 自更新步骤会因网络失败）。
+      # GitHub 的 ubuntu-latest 自带 Android SDK，这里只确认 platform 34 / build-tools 34 在不在。
+      - name: 确认 Android SDK
+        run: |
+          SDK="$ANDROID_HOME"
+          echo "SDK=$SDK"
+          SM=$(find "$SDK/cmdline-tools" -name sdkmanager 2>/dev/null | head -1)
+          echo "sdkmanager=$SM"
+          if [ ! -d "$SDK/platforms/android-34" ]; then
+            yes | "$SM" --licenses >/dev/null 2>&1 || true
+            "$SM" "platforms;android-34" "build-tools;34.0.0"
+          fi
 
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.7'
 
       - name: 编译 Debug APK
-        run: gradle -p android-shell assembleDebug --no-daemon
+        run: gradle -p android-shell assembleDebug --no-daemon --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
