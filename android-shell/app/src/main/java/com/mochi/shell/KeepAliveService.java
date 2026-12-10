@@ -49,6 +49,13 @@ public class KeepAliveService extends Service {
         try {
             player = MediaPlayer.create(this, R.raw.keepalive);
             if (player != null) {
+                // 标记为提示音而非媒体，避免系统把它当成正在播放媒体去压低其他 App
+                if (Build.VERSION.SDK_INT >= 21) {
+                    player.setAudioAttributes(new android.media.AudioAttributes.Builder()
+                            .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build());
+                }
                 player.setLooping(true);
                 player.setVolume(0.01f, 0.01f);
                 player.start();
