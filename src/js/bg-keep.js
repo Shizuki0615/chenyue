@@ -180,7 +180,7 @@
   //     它不走 HTMLMediaElement 的媒体会话（本文件 v3.5.160 自述「Web Audio 的 AudioContext 振荡器
   //     不触发媒体条」），也就没那一次「抢媒体音频焦点」＝不 duck 别人，进出页面不再忽响忽轻；
   //     页面仍「持续出声」＋#260 的 WebRTC 回环锚（其自述「无音频焦点、无声可听」）＝两道冻结豁免照旧；
-  //   ③ 新档下不再声明「Mochi 后台保活」媒体条——媒体条本身就是那次抢焦点，挂着它＝明明不出声还占着
+  //   ③ 新档下不再声明「辰光玥影 后台保活」媒体条——媒体条本身就是那次抢焦点，挂着它＝明明不出声还占着
   //     通道；站内听歌（music-player 自己的歌曲条）一概不动。开关关掉＝现状逐字回来（媒体元素＋媒体条），
   //     个别只认媒体条豁免的内核若后台收消息变差，一键切回即可，不必等改版；
   //   ④ 用户上传的自定义保活音频（v3.44.x 白噪音/助眠）是「要出声」的主动选择，恒走媒体元素；
@@ -322,14 +322,14 @@
     if (keepAudio.mode === KA_MODE_WA || musicNowPlaying()) kaReleaseKeepMediaSession(); else setKeepMediaSession();
     if (!musicNowPlaying()) { try { const p = keepAudio.el.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
   }
-  // #1489③：把「Mochi 后台保活」那条媒体条让出去——挂媒体条本身就是那次抢媒体音频焦点。
+  // #1489③：把「辰光玥影 后台保活」那条媒体条让出去——挂媒体条本身就是那次抢媒体音频焦点。
   // 站内听歌的条（music-player 的 metadata）一概不动，与 #978/#1374「谁在放音乐谁拿条」同一口径。
   function kaReleaseKeepMediaSession() {
     try {
       if (window.__musicPlaying || musicIntentPlaying()) return; // 歌曲在播／还想播＝那条是 music-player 自己的，不摘
       if (!('mediaSession' in navigator) || !navigator.mediaSession) return;
       const md = navigator.mediaSession.metadata;
-      if (md && String(md.title) !== 'Mochi 后台保活') return; // 不是我们的条，不摘
+      if (md && String(md.title) !== '辰光玥影 后台保活') return; // 不是我们的条，不摘
     } catch (e) { return; }
     kaClearKeepMediaSession();
   }
@@ -464,7 +464,7 @@
         } catch (e) {}
         const p = keepAudio.el.play();
         if (p && p.catch) p.catch(function () {});
-        // v3.17.x：音乐停止/暂停后把媒体条接管回「Mochi 后台保活」——
+        // v3.17.x：音乐停止/暂停后把媒体条接管回「辰光玥影 后台保活」——
         // 音乐暂停瞬间保活音频拉回，但媒体条 metadata 仍是歌曲（title=歌名），
         // 通知栏媒体条显示"已暂停的歌曲"甚至消失；这里立即重设保活条
         setKeepMediaSession();
@@ -615,7 +615,7 @@
   // v3.9.x：设置"后台保活"媒体会话条。音乐播放时（__musicPlaying）让位给 music-player
   // 的歌曲 metadata + 控制 handler，避免通知栏按钮空响应无法控制音乐。
   // v3.28.x：音乐「还有播放意图」（__musicWantPlay=true，仅被外部打断短暂暂停）时同样
-  // 让位——否则一次后台瞬断就会把歌曲媒体条覆盖成「Mochi 后台保活」，音乐恢复后元数据
+  // 让位——否则一次后台瞬断就会把歌曲媒体条覆盖成「辰光玥影 后台保活」，音乐恢复后元数据
   // 不再回来，通知栏媒体条时有时无（Chrome 把页面当闲置标签冻结 → 音乐停播）。让位窗口内
   // 保活音频照常出声（页面持续输出音频，防冻结），歌曲条由 music-player 的 onplay 恢复。
   function musicIntentPlaying() { try { return !!window.__musicWantPlay; } catch (e) { return false; } }
@@ -628,7 +628,7 @@
       // 内核去 requestAudioFocus 的那一手，挂着条＝不出声也占住媒体通道＝对方的音乐被压低。
       if (kaNoDuckNow()) { kaReleaseKeepMediaSession(); return; }
       navigator.mediaSession.metadata = new window.MediaMetadata({
-        title: 'Mochi 后台保活',
+        title: '辰光玥影 后台保活',
         artist: 'mochi',
         album: '后台消息提醒运行中'
       });
@@ -1181,14 +1181,14 @@
               // 音频在跑就持续声明"正在播放"，维持媒体会话活跃
               // FIX 2026-09-18 #780：隐藏态不再无条件重抢播放条——原实现每 5s 把
               // playbackState 按回 'playing'，会把同浏览器另一标签页（网页版网易云等）
-              // 刚接管的系统媒体会话抢回来，真机表现＝通知栏条变成「Mochi 后台保活」+
+              // 刚接管的系统媒体会话抢回来，真机表现＝通知栏条变成「辰光玥影 后台保活」+
               // 用户的音乐被挤停。改为「谁在放音乐谁拿条」：隐藏态只在条确实还归保活自己
               // 时才维持该信号，被接走（或没了）就让位。前台照旧，回前台由 healKeepAlive 接管。
               let hold = !kaNoDuckNow(); // #1489③：新档下这条心跳不再把 playbackState 按回 'playing'（那正是抢媒体焦点的那一手）
               try {
                 if (document.visibilityState === 'hidden') {
                   const md = navigator.mediaSession && navigator.mediaSession.metadata;
-                  hold = !!(md && String(md.title) === 'Mochi 后台保活');
+                  hold = !!(md && String(md.title) === '辰光玥影 后台保活');
                 }
               } catch (e) { hold = true; }
               if (hold) {
@@ -1280,7 +1280,7 @@
   }
   // v3.5.132：模块顶层注册一次（防反复开关保活累积监听器）
   // v3.9.x：回前台完整自愈——原逻辑回前台只补 wakeLock；Chrome/系统在后台/锁屏
-  // 几小时后会挂起保活音频、丢弃媒体条，不恢复的话通知栏「Mochi 后台保活」条消失、
+  // 几小时后会挂起保活音频、丢弃媒体条，不恢复的话通知栏「辰光玥影 后台保活」条消失、
   // 静音音频停播 → 页面再次被后台冻结，TA 消息/弹窗停摆。现在回前台把音频/媒体条/
   // wakeLock 一并恢复，保证下一次后台会话依旧保活。
   function healKeepAlive() {
@@ -1309,7 +1309,7 @@
         }
       }, d);
     });
-    // 2) 媒体条可能已被丢弃——重设「Mochi 后台保活」媒体会话（音乐在播时自动让位）
+    // 2) 媒体条可能已被丢弃——重设「辰光玥影 后台保活」媒体会话（音乐在播时自动让位）
     setKeepMediaSession();
     // 3) 重新请求屏幕常亮
     try {
@@ -1413,7 +1413,7 @@
       window.openModal('后台保活已开启 · 三条必知', '', function () {}, {
         noInput: true, pillSubmit: true,
         pills: [{ label: '知道了', value: 'ok' }],
-        staticText: '保活＝页面在后台持续播放一段近无声音频，让系统不冻结本页。有两条硬限制（手机/浏览器限制，不是网站故障）：\n\n① 别的 App 会把保活截断：刷视频、听歌等会占用手机音频通道，保活音频被暂停＝保活失效，回到本页才自动恢复；被截断期间后台消息收不到、后台弹窗不弹。（反过来也一样：老路会把你正在听的音乐压低——现在默认静音音频改走「不抢其他 App 的声音」那条通道，切进切出不再忽响忽轻，代价是通知栏那条「Mochi 后台保活」不再出现；想要回到老路（占住音频通道、通知栏有媒体条）就把 设置→系统→「保活不抢其他 App 的声音」关掉。）\n\n② 后台挂久了会失效：系统省电/内存策略会把挂久的页面冻结甚至丢弃重载（Edge「睡眠标签页」/Chrome「内存节省程序」约 30 分钟就会丢）。失效后请彻底关闭网页重新打开，再把「后台保活」「后台弹窗」开关重新打开。\n\n③ 开着它时页面不会在后台自动换新版（换版要重载页面、会把后台运行打断）：顶部出现「检测到新版本」条时，你自己挑时间点「刷新使用新版」即可；不点也不影响使用，下次彻底关闭网页重开会自然换到新版。'
+        staticText: '保活＝页面在后台持续播放一段近无声音频，让系统不冻结本页。有两条硬限制（手机/浏览器限制，不是网站故障）：\n\n① 别的 App 会把保活截断：刷视频、听歌等会占用手机音频通道，保活音频被暂停＝保活失效，回到本页才自动恢复；被截断期间后台消息收不到、后台弹窗不弹。（反过来也一样：老路会把你正在听的音乐压低——现在默认静音音频改走「不抢其他 App 的声音」那条通道，切进切出不再忽响忽轻，代价是通知栏那条「辰光玥影 后台保活」不再出现；想要回到老路（占住音频通道、通知栏有媒体条）就把 设置→系统→「保活不抢其他 App 的声音」关掉。）\n\n② 后台挂久了会失效：系统省电/内存策略会把挂久的页面冻结甚至丢弃重载（Edge「睡眠标签页」/Chrome「内存节省程序」约 30 分钟就会丢）。失效后请彻底关闭网页重新打开，再把「后台保活」「后台弹窗」开关重新打开。\n\n③ 开着它时页面不会在后台自动换新版（换版要重载页面、会把后台运行打断）：顶部出现「检测到新版本」条时，你自己挑时间点「刷新使用新版」即可；不点也不影响使用，下次彻底关闭网页重开会自然换到新版。'
       });
     } catch (e) {}
   }

@@ -32,7 +32,7 @@ public class KeepAliveService extends Service {
                 ? new Notification.Builder(this, CHANNEL_ID)
                 : new Notification.Builder(this);
         Notification n = nb
-                .setContentTitle("Mochi 后台保活")
+                .setContentTitle("辰光玥影 后台保活")
                 .setContentText("保持消息与音乐在后台运行")
                 .setSmallIcon(android.R.drawable.ic_media_play)
                 .setOngoing(true)

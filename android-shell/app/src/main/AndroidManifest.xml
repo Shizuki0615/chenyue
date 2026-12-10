@@ -10,7 +10,8 @@
 
     <application
         android:allowBackup="true"
-        android:label="Mochi"
+        android:icon="@mipmap/ic_launcher"
+        android:label="辰光玥影"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="true">
