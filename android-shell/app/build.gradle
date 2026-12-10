@@ -6,12 +6,18 @@ android {
     namespace 'com.mochi.shell'
     compileSdk 34
 
+    def shellStamp = new Date().format('MMdd.HHmm')
     defaultConfig {
         applicationId "com.mochi.shell"
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        // 每次构建都单调递增，覆盖安装必定被系统认成新版
+        versionCode (int) (System.currentTimeMillis() / 60000L)
+        versionName "shell." + shellStamp
+        buildConfigField "String", "SHELL_STAMP", "\"" + shellStamp + "\""
+    }
+    buildFeatures {
+        buildConfig true
     }
 
     buildTypes {

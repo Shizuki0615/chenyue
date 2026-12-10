@@ -33,6 +33,7 @@ public class KeepAliveService extends Service {
                 : new Notification.Builder(this);
         Notification n = nb
                 .setContentTitle("辰光玥影 后台保活")
+                .setSubText("壳 " + BuildConfig.SHELL_STAMP)
                 .setContentText("保持消息与音乐在后台运行")
                 .setSmallIcon(android.R.drawable.ic_media_play)
                 .setOngoing(true)

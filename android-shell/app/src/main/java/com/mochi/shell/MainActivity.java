@@ -11,6 +11,8 @@ import android.app.PendingIntent;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -19,6 +21,7 @@ import android.os.PowerManager;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Base64;
+import android.view.WindowManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
@@ -146,7 +149,10 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        prepareWindow();
+
         web = new WebView(this);
+        web.setBackgroundColor(Color.WHITE);
         setContentView(web);
 
         WebSettings s = web.getSettings();
@@ -291,6 +297,45 @@ public class MainActivity extends Activity {
 
         askIgnoreBattery();
         setupBackGesture();
+        applyGestureExclusion();
+        // 每次启动明确显示壳版本，便于确认覆盖安装是否真的成功
+        try {
+            Toast.makeText(this, "壳 " + BuildConfig.SHELL_STAMP, Toast.LENGTH_LONG).show();
+        } catch (Exception ignored) {}
+    }
+
+    // 真全屏：窗口背景白色、内容顶到状态栏/刘海下，再由 hideSystemBars 把系统栏藏掉
+    private void prepareWindow() {
+        try {
+            getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
+                    WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            getWindow().setBackgroundDrawable(new ColorDrawable(Color.WHITE));
+            getWindow().setStatusBarColor(Color.TRANSPARENT);
+            getWindow().setNavigationBarColor(Color.TRANSPARENT);
+            if (Build.VERSION.SDK_INT >= 28) {
+                WindowManager.LayoutParams lp = getWindow().getAttributes();
+                lp.layoutInDisplayCutoutMode =
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                getWindow().setAttributes(lp);
+            }
+            if (Build.VERSION.SDK_INT >= 30) {
+                getWindow().setDecorFitsSystemWindows(false);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void applyGestureExclusion() {
+        if (Build.VERSION.SDK_INT < 29 || web == null) return;
+        web.post(() -> {
+            try {
+                int w = Math.round(40 * getResources().getDisplayMetrics().density);
+                int h = Math.max(web.getHeight(), 1);
+                int vw = Math.max(web.getWidth(), 1);
+                web.setSystemGestureExclusionRects(java.util.Arrays.asList(
+                        new android.graphics.Rect(0, 0, w, h),
+                        new android.graphics.Rect(vw - w, 0, vw, h)));
+            } catch (Exception ignored) {}
+        });
     }
 
     private void setupBackGesture() {
@@ -332,7 +377,10 @@ public class MainActivity extends Activity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) hideSystemBars();
+        if (hasFocus) {
+            hideSystemBars();
+            applyGestureExclusion();
+        }
     }
 
     private void askIgnoreBattery() {
