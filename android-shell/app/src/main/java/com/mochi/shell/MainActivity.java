@@ -3,29 +3,47 @@ package com.mochi.shell;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.DownloadManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.PowerManager;
+import android.provider.MediaStore;
 import android.provider.Settings;
+import android.util.Base64;
+import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://shizuki0615.github.io/chenyue/";
     private static final String MSG_CHANNEL = "mochi-msg";
-    private WebView web;
+    private static final int REQ_FILE = 1001;
+    private static final int REQ_PERM = 1002;
 
-    // #1687：WebView 没有 Notification API。页面里的 new Notification /
-    // ServiceWorkerRegistration.showNotification 全部转给这个原生桥，由系统发通知。
+    private WebView web;
+    private ValueCallback<Uri[]> filePathCallback;
+    private PermissionRequest pendingPermission;
+
+    // #1687：WebView 没有 Notification API，页面通知转原生
     private class NotifyBridge {
         @JavascriptInterface
         public void notify(String title, String body, String tag) {
@@ -36,20 +54,24 @@ public class MainActivity extends Activity {
         public String permission() {
             return "granted";
         }
+
+        // #1688：blob:/data: 下载（聊天记录导出、备份）转原生写 Downloads
+        @JavascriptInterface
+        public void saveFile(String name, String mime, String base64) {
+            saveToDownloads(name, mime, base64);
+        }
     }
 
     private void postNotification(String title, String body, String tag) {
         try {
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             if (nm == null) return;
-
             if (Build.VERSION.SDK_INT >= 26) {
                 NotificationChannel ch = new NotificationChannel(
                         MSG_CHANNEL, "消息通知", NotificationManager.IMPORTANCE_HIGH);
                 ch.enableVibration(true);
                 nm.createNotificationChannel(ch);
             }
-
             Intent open = new Intent(this, MainActivity.class);
             open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             int flags = PendingIntent.FLAG_UPDATE_CURRENT;
@@ -74,6 +96,37 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {}
     }
 
+    private void saveToDownloads(String name, String mime, String base64) {
+        try {
+            byte[] data = Base64.decode(base64, Base64.DEFAULT);
+            String fileName = (name == null || name.trim().isEmpty()) ? "mochi-export" : name.trim();
+            fileName = fileName.replace("/", "_").replace("\\", "_");
+            String type = (mime == null || mime.isEmpty()) ? "application/octet-stream" : mime;
+
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);
+                cv.put(MediaStore.MediaColumns.MIME_TYPE, type);
+                cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                if (uri != null) {
+                    OutputStream os = getContentResolver().openOutputStream(uri);
+                    if (os != null) { os.write(data); os.close(); }
+                }
+            } else {
+                File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                if (!dir.exists()) dir.mkdirs();
+                File f = new File(dir, fileName);
+                FileOutputStream fos = new FileOutputStream(f);
+                fos.write(data);
+                fos.close();
+            }
+            Toast.makeText(this, "已保存到 Download/" + fileName, Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "保存失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -88,18 +141,82 @@ public class MainActivity extends Activity {
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(true);
+        s.setAllowContentAccess(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setGeolocationEnabled(true);
 
         web.addJavascriptInterface(new NotifyBridge(), "MochiNative");
+
+        web.setWebChromeClient(new WebChromeClient() {
+            // 相册 / 文件 / 相机（<input type=file> 与 capture）
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
+                                             FileChooserParams params) {
+                if (filePathCallback != null) filePathCallback.onReceiveValue(null);
+                filePathCallback = callback;
+                Intent intent = null;
+                try { intent = params.createIntent(); } catch (Exception ignored) {}
+                if (intent == null) {
+                    intent = new Intent(Intent.ACTION_GET_CONTENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("*/*");
+                    if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    }
+                    String[] accept = params.getAcceptTypes();
+                    if (accept != null && accept.length > 0) {
+                        intent.putExtra(Intent.EXTRA_MIME_TYPES, accept);
+                    }
+                }
+                try {
+                    startActivityForResult(intent, REQ_FILE);
+                    return true;
+                } catch (Exception e) {
+                    filePathCallback = null;
+                    Toast.makeText(MainActivity.this, "无法打开文件选择器", Toast.LENGTH_SHORT).show();
+                    return false;
+                }
+            }
+
+            // getUserMedia（摄像头/麦克风）
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                try {
+                    boolean needCam = false, needMic = false;
+                    for (String r : request.getResources()) {
+                        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) needCam = true;
+                        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) needMic = true;
+                    }
+                    boolean camOk = !needCam || checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+                    boolean micOk = !needMic || checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+                    if (camOk && micOk) {
+                        request.grant(request.getResources());
+                    } else {
+                        pendingPermission = request;
+                        java.util.ArrayList<String> perms = new java.util.ArrayList<>();
+                        if (needCam) perms.add(Manifest.permission.CAMERA);
+                        if (needMic) perms.add(Manifest.permission.RECORD_AUDIO);
+                        requestPermissions(perms.toArray(new String[0]), REQ_PERM);
+                    }
+                } catch (Exception e) {
+                    try { request.deny(); } catch (Exception ignored) {}
+                }
+            }
+
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                callback.invoke(origin, true, false);
+            }
+        });
 
         web.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 super.onPageStarted(view, url, favicon);
-                // 尽早注入，避免页面启动阶段把 Notification 判成「不支持」
                 view.postDelayed(() -> {
                     try { view.evaluateJavascript(NOTIFY_SHIM, null); } catch (Exception ignored) {}
+                    try { view.evaluateJavascript(DOWNLOAD_SHIM, null); } catch (Exception ignored) {}
                 }, 50);
             }
 
@@ -107,23 +224,67 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 view.evaluateJavascript(NOTIFY_SHIM, null);
+                view.evaluateJavascript(DOWNLOAD_SHIM, null);
             }
+        });
+
+        // http(s) 下载走系统 DownloadManager；blob/data 由 DOWNLOAD_SHIM 转原生
+        web.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
+            try {
+                if (url.startsWith("blob:") || url.startsWith("data:")) return;
+                DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url));
+                req.setMimeType(mimeType);
+                req.addRequestHeader("User-Agent", userAgent);
+                req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,
+                        "mochi-" + System.currentTimeMillis());
+                DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+                if (dm != null) dm.enqueue(req);
+                Toast.makeText(this, "开始下载…", Toast.LENGTH_SHORT).show();
+            } catch (Exception ignored) {}
         });
 
         web.loadUrl(APP_URL);
 
-        // Android 13+ 通知权限（前台服务通知 + 消息通知都需要）
+        // #1689：左侧边缘留给页面自己的侧滑（抽屉/返回），不被系统返回手势整段吃掉
+        if (Build.VERSION.SDK_INT >= 29) {
+            web.post(() -> {
+                try {
+                    int w = Math.round(20 * getResources().getDisplayMetrics().density);
+                    web.setSystemGestureExclusionRects(java.util.Collections.singletonList(
+                            new android.graphics.Rect(0, 0, w, web.getHeight())));
+                } catch (Exception ignored) {}
+            });
+        }
+
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
         }
+        if (Build.VERSION.SDK_INT < 29
+                && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 3);
+        }
 
-        // 启动原生前台服务：常驻通知 + 静音循环 + WakeLock
         Intent svc = new Intent(this, KeepAliveService.class);
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
         else startService(svc);
 
         askIgnoreBattery();
+        setupBackGesture();
+    }
+
+    private void setupBackGesture() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            try {
+                getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                        android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                        () -> {
+                            if (web != null && web.canGoBack()) web.goBack();
+                            else finish();
+                        });
+            } catch (Exception ignored) {}
+        }
     }
 
     private void askIgnoreBattery() {
@@ -138,12 +299,39 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_FILE) {
+            if (filePathCallback == null) return;
+            Uri[] result = null;
+            if (resultCode == RESULT_OK && data != null) {
+                try { result = WebChromeClient.FileChooserParams.parseResult(resultCode, data); } catch (Exception ignored) {}
+            }
+            filePathCallback.onReceiveValue(result);
+            filePathCallback = null;
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_PERM && pendingPermission != null) {
+            boolean ok = grantResults.length > 0;
+            for (int g : grantResults) if (g != PackageManager.PERMISSION_GRANTED) ok = false;
+            try {
+                if (ok) pendingPermission.grant(pendingPermission.getResources());
+                else pendingPermission.deny();
+            } catch (Exception ignored) {}
+            pendingPermission = null;
+        }
+    }
+
+    @Override
     public void onBackPressed() {
         if (web != null && web.canGoBack()) web.goBack();
         else super.onBackPressed();
     }
 
-    // 关键：不要调用 web.onPause() / pauseTimers()，否则切后台 JS 会被暂停
     @Override
     protected void onPause() {
         super.onPause();
@@ -159,7 +347,7 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    // 注入到页面：伪造 Notification + showNotification，统一转原生桥
+    // 页面通知 shim：new Notification / showNotification → 原生
     private static final String NOTIFY_SHIM =
             "(function(){" +
             "if(window.__mochiNotifyShim)return;window.__mochiNotifyShim=1;" +
@@ -172,5 +360,24 @@ public class MainActivity extends Activity {
             "ServiceWorkerRegistration.prototype.showNotification=function(t,o){post(t,o);return Promise.resolve();};" +
             "ServiceWorkerRegistration.prototype.getNotifications=function(){return Promise.resolve([]);};" +
             "}}catch(e){}" +
+            "})();";
+
+    // 下载 shim：a[download] + blob:/data: → 原生保存到 Downloads
+    private static final String DOWNLOAD_SHIM =
+            "(function(){" +
+            "if(window.__mochiDownloadShim)return;window.__mochiDownloadShim=1;" +
+            "function saveBlob(href,name){" +
+            "try{fetch(href).then(function(r){return r.blob();}).then(function(b){" +
+            "var fr=new FileReader();" +
+            "fr.onload=function(){var s=String(fr.result);var i=s.indexOf(',');try{MochiNative.saveFile(name||'mochi-export',b.type||'',s.slice(i+1));}catch(e){}};" +
+            "fr.readAsDataURL(b);" +
+            "}).catch(function(){});}catch(e){}" +
+            "}" +
+            "var orig=HTMLAnchorElement.prototype.click;" +
+            "HTMLAnchorElement.prototype.click=function(){" +
+            "var href=this.href||'';var dl=this.getAttribute('download');" +
+            "if(dl&&(href.indexOf('blob:')===0||href.indexOf('data:')===0)){saveBlob(href,dl);return;}" +
+            "return orig.apply(this,arguments);" +
+            "};" +
             "})();";
 }
