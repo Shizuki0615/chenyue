@@ -6373,7 +6373,7 @@ const FIX_SENTINELS = [
   // ==== v8.56 #1490 「症状缓解建议」卡：查旧/写新同 id（作者复报页内该卡重复七八条）＋补就近删除入口（作者复报「内容没有删除的按钮」）====
   { name: '#1490a 症状缓解建议卡查旧与写新同 id（改回 card.id = period-card＝每 render 多留一张，页内重复七八条回流）', file: 'js/period.js', needle: "var olds = scroll.querySelectorAll('#period-card, #period-remedy-card');" },
   { name: '#1490b 症状缓解建议卡就近删除＝只清掉当天症状记录（删掉＝作者报的「内容没有删除的按钮」回流，症状/TOP3 只能绕去日格弹层删）', file: 'js/period.js', needle: 'if (rec) rec.symptoms = [];' },
-  { name: '#1489a 保活抢不抢音频通道只由「本档开关＋有没有自定义音频＋这条路基坏没」决定（退回按机型/UA 分支＝作者明令禁止的「修好一个机型弄坏另一个」；也是零机型判据的唯一逻辑锚）', file: 'js/bg-keep.js', needle: 'function kaNoDuckNow() { return kaNoDuckSaved() && !kaCustomWanted(); }' },
+  { name: '#1489a 保活抢不抢音频通道只由「本档开关＋后台通知是否开启＋有没有自定义音频」决定（后台通知优先；退回按机型/UA 分支＝作者明令禁止的修好一个机型弄坏另一个）', file: 'js/bg-keep.js', needle: "function kaNoDuckNow() { return kaNoDuckSaved() && gGet('bg-notify') !== '1' && !kaCustomWanted(); }" },
   { name: '#1489b 新档不声明保活媒体条（媒体条 playbackState=playing 就是内核去抢媒体音频焦点的那一手；删＝「进 mochi 变响、退出变轻」的音量泵动复发，Mate80 实报）', file: 'js/bg-keep.js', needle: 'if (kaNoDuckNow()) { kaReleaseKeepMediaSession(); return; }' },
   { name: '#1489c 5s 轻心跳不再把 playbackState 按回 playing（旧写法每 5s 无条件重申「我在放媒体」＝被对方接走后又被我们抢回来，与 #780「谁在放谁拿条」相矛盾）', file: 'js/bg-keep.js', needle: 'let hold = !kaNoDuckNow();' },
   { name: '#1489d 启动只经 kaBuildTransducer 选通道（两条转子一个出口；退回各写一份＝新档与老路漂移，音量唯一写入方 #1374a 同时失守）', file: 'js/bg-keep.js', needle: 'if (!kaBuildTransducer(KA_VOL_BASE))' },

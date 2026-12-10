@@ -184,7 +184,9 @@
   const KA_MODE_MEDIA = '媒体元素(占媒体通道)';
   function kaNoDuckSaved() { try { const v = gGet('__ka-noduck'); return v === null ? true : v === '1'; } catch (e) { return true; } }
   function kaCustomWanted() { return !!kaCustomAudio || kaCustomOn(); }
-  function kaNoDuckNow() { return kaNoDuckSaved() && !kaCustomWanted(); }
+  // #1702：后台通知开着时「不抢声音」自动让位——静音媒体不算播放音频，系统会冻结页面，
+  // 消息根本不产生、通知自然不弹；保通知优先，只有关掉后台通知后静音媒体才生效。
+  function kaNoDuckNow() { return kaNoDuckSaved() && gGet('bg-notify') !== '1' && !kaCustomWanted(); }
 
   // #1489①：两条转子共用的边沿——原样搬自 startKeepAlive 的 play/pause 监听（语义零改）
   function kaOnPlayEdge() { kaMarkPlayed(); }
@@ -1877,13 +1879,14 @@
     nbSettlePoke = null;
     return nbAttempt;
   }
-  function nbRevertOff() { notifyEnabled = false; gSet('bg-notify', '0'); syncNotifyUI(); }
+  function nbRevertOff() { notifyEnabled = false; gSet('bg-notify', '0'); syncNotifyUI(); try { kaSwapTransducer(); } catch (e) {} }
   function nbApplyOn(my) {
     if (my !== nbAttempt || nbAppliedFor === my) return;
     nbAppliedFor = my;
     notifyEnabled = true;
     gSet('bg-notify', '1');
     syncNotifyUI();
+    try { kaSwapTransducer(); } catch (e) {}
     nbSyncPermWarn();   // #1014：权限已到位，撤掉行下那条标红说明（否则权限好了还挂着「还挡着」）
     showSysNotification('通知已开启', { body: '后台消息提醒将正常弹窗' });
     // FIX 2026-09-20 #924c：iPhone 如实告知能力边界——iOS WebKit 的系统通知只认
@@ -1996,6 +1999,7 @@
     notifyEnabled = true;
     gSet('bg-notify', '1');
     syncNotifyUI();
+    try { kaSwapTransducer(); } catch (e) {}
     nbSyncPermWarn();
     nbArmWatch(my);
     if (why === 'denied') {
