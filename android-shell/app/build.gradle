@@ -2,19 +2,21 @@ plugins {
     id 'com.android.application'
 }
 
+// 每次构建都变：versionCode 用「分钟时间戳」单调递增，覆盖安装必定被系统认成新版
+def shellStamp = new Date().format('MMdd.HHmm')
+def shellCode = (System.currentTimeMillis() / 60000L) as int
+
 android {
     namespace 'com.mochi.shell'
     compileSdk 34
 
-    def shellStamp = new Date().format('MMdd.HHmm')
     defaultConfig {
         applicationId "com.mochi.shell"
         minSdk 24
         targetSdk 34
-        // 每次构建都单调递增，覆盖安装必定被系统认成新版
-        versionCode (int) (System.currentTimeMillis() / 60000L)
+        versionCode shellCode
         versionName "shell." + shellStamp
-        buildConfigField "String", "SHELL_STAMP", "\"" + shellStamp + "\""
+        buildConfigField "String", "SHELL_STAMP", "\"${shellStamp}\""
     }
     buildFeatures {
         buildConfig true
