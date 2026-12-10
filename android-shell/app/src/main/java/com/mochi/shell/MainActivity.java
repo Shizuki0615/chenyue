@@ -462,6 +462,7 @@ public class MainActivity extends Activity {
     private static final String NOTIFY_SHIM =
             "(function(){" +
             "window.__mochiShellNoAutoReload=1;" +
+            "window.__mochiNoCeBox=1;" +
             "if(window.__mochiNotifyShim)return;window.__mochiNotifyShim=1;" +
             "function post(t,o){try{MochiNative.notify(String(t||''),String((o&&o.body)||''),String((o&&o.tag)||''));}catch(e){}}" +
             "function FN(t,o){post(t,o);this.close=function(){};this.onclick=null;this.onerror=null;}" +

@@ -1127,22 +1127,22 @@ try {
 
   // ===== 桌面状态栏左上角文字（用户直派「把固定显示的 Mochi 改成别的」→ 做成可自定义）=====
   // 状态栏是全站一层、不属于某个桌面 ⇒ 存全局键 desk-brand（xy-home-v2 命名空间），换联系人桌面不变。
-  // 空/未设＝默认 Mochi（改空即恢复默认）。改完即时刷新状态栏，无需重启；回填完成后清单里再画一次
+  // 空/未设＝默认 Shizuki（改空即恢复默认）。改完即时刷新状态栏，无需重启；回填完成后清单里再画一次
   //（同 #1358a 口径：库里的值只存 IndexedDB 时，脚本执行期那一发同步读拿不到）。
   function brandText() {
     const v = gStore.get('desk-brand');
-    return (v && v.trim()) ? v : 'Mochi';
+    return (v && v.trim()) ? v : 'Shizuki';
   }
-  // #1618：把状态栏左上角的可自定义文字暴露给心意币等文案统一使用（默认 Mochi）
+  // #1618：把状态栏左上角的可自定义文字暴露给心意币等文案统一使用（默认 Shizuki）
   window.mochiBrandText = brandText;
   window.mochiCoinBrand = function () {
-    try { return brandText(); } catch (e) { return 'Mochi'; }
+    try { return brandText(); } catch (e) { return 'Shizuki'; }
   };
   function paintDeskBrand() {
     const el = document.getElementById('desk-brand');
     if (el) el.textContent = brandText();
     const val = document.getElementById('desk-brand-val');
-    if (val) val.textContent = gStore.get('desk-brand') || '默认（Mochi）';
+    if (val) val.textContent = gStore.get('desk-brand') || '默认（Shizuki）';
     // #1618：品牌名变了，聊天里已渲染的「申请心意币」回执卡就地同步
     try { if (window.mochiRefreshCoinBrand) window.mochiRefreshCoinBrand(); } catch (e) {}
   }

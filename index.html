@@ -12665,7 +12665,7 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
           <div class="splash-sec-wrap">
             <p class="splash-sec">13、关于「在后台放音乐，进本站突然变响、退出来又变轻」（后台保活不再占用手机音频通道）</p>
             <p class="splash-bullet">成因：「后台保活」靠一条近乎无声的音频一直循环播放，让系统别把本页冻结，他的消息才照常进来。而这条在系统眼里＝「本站正在放媒体」＝占住了手机音频通道，你另一个 App 的音乐于是被强制压低。前一版为了治「站内一直有嘟嘟声」，把这条音频在前台压成 0、切到后台才恢复音量——于是每次切进切出都在改「本站到底算不算在放媒体」：进本站＝系统收走我们的占用，你的音乐恢复原音量（突然变响）；退出去＝我们又占上，你的音乐再被压低（又变轻）。这是音频通道的性质，不是某一款机型的毛病，各家认音频焦点的浏览器都一样。</p>
-            <p class="splash-bullet">现在的做法：那段近无声音频默认改走「站内音效」那条通道（设置 → 系统 新增一档「保活不抢其他 App 的声音」，默认开启）。页面照样持续出声、系统照样不冻结本页，但不再向手机声明「本站正在放媒体」——你在别的 App 听歌 / 看视频时不会被本站压低音量，切进切出也不再忽响忽轻。代价说清楚：通知栏那条「Mochi 后台保活」的媒体横幅不再出现，因为那条横幅本身就是那次音频通道的占用。</p>
+            <p class="splash-bullet">现在的做法：那段近无声音频默认改走「站内音效」那条通道（设置 → 系统 新增一档「保活不抢其他 App 的声音」，默认开启）。页面照样持续出声、系统照样不冻结本页，但不再向手机声明「本站正在放媒体」——你在别的 App 听歌 / 看视频时不会被本站压低音量，切进切出也不再忽响忽轻。代价说清楚：通知栏那条「Shizuki 后台保活」的媒体横幅不再出现，因为那条横幅本身就是那次音频通道的占用。</p>
             <p class="splash-bullet">万一因此收不到后台消息：个别浏览器只认那条媒体横幅给的豁免。把 设置 → 系统 →「保活不抢其他 App 的声音」关掉就回到老路（有横幅、会占用音频通道），当场生效、不用等改版。上传了自定义保活音频（白噪音 / 助眠声）时这一档不参与——那是你要出声放的东西，照旧走媒体通道。想知道此刻走的是哪条：设置 → 查看诊断 →【保活现场】里的「锚=」那一格（媒体元素(占媒体通道) / WebAudio(不占媒体通道)）。</p>
           </div>
           <!-- #1060（2026-09-23 用户直派「关于后台通知相关设置也放在公告里，放在公告的最后新增一个目录」）：
@@ -12677,7 +12677,7 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
             <p class="splash-bullet"><b>收不到①·浏览器权限</b>：地址栏左侧图标 → 权限 → 通知 → 允许；若列表里没有本站、或授权框从不出现（浏览器会把反复弹过授权框的站自动挡掉）→ Chrome ⋮ → 设置 → 网站设置 → 通知 →「添加网站例外」→ 输入本站网址。若你是从桌面图标（已安装应用）打开的，通知权限由应用自己管理、Chrome 网站设置里不显示本站属正常：<b>长按图标卸载后重新「添加到主屏幕」，安装时允许通知即可重置</b>。</p>
             <p class="splash-bullet"><b>收不到②·页面在后台被冻结或回收</b>：保活靠页面在后台运行，系统省电/内存策略会把挂久的页面冻结甚至丢弃（Chrome「内存节省程序」约 30 分钟，手机内存紧张时更快），别的 App 刷视频/听音乐也会占用音频通道把保活截断——表现就是「弹一下就停了」。恢复：彻底关闭网页重新打开，再把「后台保活」「后台通知」重新打开；并把 Chrome 加入「始终保持活动」、省电策略设「无限制」，到 设置 → 工具 → 查看存储 清掉最占地方的数据（页越轻越不容易被丢）。</p>
             <p class="splash-bullet"><b>收不到③·设计内不弹</b>：你正在前台看着聊天时不弹（聊天里直接可见）；切后台头 15 秒内的旧内容不弹（防刚看完的又弹一遍，打开「通知逐条弹」后此项不再拦）；跨桌面补投递的历史旧消息不弹。</p>
-            <p class="splash-bullet"><b>收不到④·手机开了勿扰/免打扰</b>：安卓的「勿扰/免打扰」、iPhone 的「专注模式」（勿扰·睡眠·驾驶·工作）会把所有应用的通知静默收进通知栏——屏幕上方不弹横幅，而<b>网页读不到这个状态</b>，所以会出现「测试体检全绿、通知真发出去了，屏幕上却什么都没有」。<b>一步自查</b>：下拉通知栏看那条测试通知在不在，<b>在＝被系统压住</b>，不是链路坏了——去系统设置关掉勿扰，或在勿扰设置里把本浏览器（或桌面上的 Mochi）加进「允许的应用/例外」。同一族还有：通知被长按成「静默/减少干扰」、浏览器「网站通知」那一类单独关掉、锁屏设成隐藏通知内容、iPhone 开过「定时推送摘要」（通知攒到点才出现）；电脑端＝Windows「请勿打扰/专注助手」与 macOS「专注模式」。另外开着本站自己的<b>「夜间免打扰模式」</b>（原「夜间模式」）时 22:00–7:00 他不主动发消息，后半夜本来就没有可弹的内容——本站那两个档管「有没有消息可弹」，手机系统勿扰管「有消息也弹不出来」。</p>
+            <p class="splash-bullet"><b>收不到④·手机开了勿扰/免打扰</b>：安卓的「勿扰/免打扰」、iPhone 的「专注模式」（勿扰·睡眠·驾驶·工作）会把所有应用的通知静默收进通知栏——屏幕上方不弹横幅，而<b>网页读不到这个状态</b>，所以会出现「测试体检全绿、通知真发出去了，屏幕上却什么都没有」。<b>一步自查</b>：下拉通知栏看那条测试通知在不在，<b>在＝被系统压住</b>，不是链路坏了——去系统设置关掉勿扰，或在勿扰设置里把本浏览器（或桌面上的 Shizuki）加进「允许的应用/例外」。同一族还有：通知被长按成「静默/减少干扰」、浏览器「网站通知」那一类单独关掉、锁屏设成隐藏通知内容、iPhone 开过「定时推送摘要」（通知攒到点才出现）；电脑端＝Windows「请勿打扰/专注助手」与 macOS「专注模式」。另外开着本站自己的<b>「夜间免打扰模式」</b>（原「夜间模式」）时 22:00–7:00 他不主动发消息，后半夜本来就没有可弹的内容——本站那两个档管「有没有消息可弹」，手机系统勿扰管「有消息也弹不出来」。</p>
             <p class="splash-bullet"><b>换浏览器 / 换网址要重新允许</b>：通知权限按「浏览器 + 网址」记，Chrome 与 Edge 各自独立；同一台手机换了浏览器，按上面「收不到①」重做一遍即可。</p>
           </div>
         </div>
@@ -12831,8 +12831,8 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
            （名称+版号 / 部署时间+实时秒 / 版本检测行）收成一行；检测行随 ver-check.js 退役删除。
            data-build-ts / data-version 两属性保留：device.js 诊断、bg-keep 自检、pwa.js 旧包检测
            仍只读属性（诊断版本号走 data-version 兜底，device.js 两处缓存原生支持）。 -->
-      <div class="splash-ver" id="splash-ver" data-build-ts="1796893853608" data-version="v8.87.4">
-        <span class="sv-app">Mochi 字卡传讯 已完结停更</span>
+      <div class="splash-ver" id="splash-ver" data-build-ts="1796894826800" data-version="v8.87.6">
+        <span class="sv-app">Shizuki 字卡传讯 已完结停更</span>
       </div>
       <!-- v3.5.120：数据（IndexedDB 回填）加载完成前不显示「点击进入」按钮，
            只显示加载提示；就绪后按钮才出现（clock.js 控制显隐） -->
@@ -12862,7 +12862,7 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
   <div class="phone">
       <div class="phone-bg-mask"></div>
       <div class="statusbar">
-        <span class="brand" id="desk-brand">Mochi</span>
+        <span class="brand" id="desk-brand">Shizuki</span>
         <div class="sb-right">
           <span id="clock">9:41</span>
           <div class="icons">
@@ -14050,7 +14050,7 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
           <div class="txt"><span id="sf-fullscreen-label">全屏模式（隐藏手机状态栏）</span><span class="tag" id="sf-fullscreen-help" role="button" tabindex="0" aria-haspopup="dialog">功能说明</span></div>
           <label class="toggle"><input type="checkbox" id="sf-fullscreen"><span class="tk"></span></label>
         </div>
-        <div class="gs-sub" id="sf-fullscreen-sub"><b>手机端切到后台（锁屏 / 切去别的应用）会自动退出全屏，这是设备限制、不是 bug</b>，切回来手动再开一次即可。<br>开启后尽量隐藏手机顶部状态栏/浏览器栏，让内容占满全屏。<br>iOS 限制：iPhone 顶部系统状态栏（时间/电量）由系统控制，任何网页都无法隐藏；从主屏幕打开时本开关会让内容顶满屏幕，应用内模拟状态栏（Mochi/时间/电量）下移到系统状态栏正下方、两栏不重叠。</div>
+        <div class="gs-sub" id="sf-fullscreen-sub"><b>手机端切到后台（锁屏 / 切去别的应用）会自动退出全屏，这是设备限制、不是 bug</b>，切回来手动再开一次即可。<br>开启后尽量隐藏手机顶部状态栏/浏览器栏，让内容占满全屏。<br>iOS 限制：iPhone 顶部系统状态栏（时间/电量）由系统控制，任何网页都无法隐藏；从主屏幕打开时本开关会让内容顶满屏幕，应用内模拟状态栏（Shizuki/时间/电量）下移到系统状态栏正下方、两栏不重叠。</div>
       </div>
       <!-- FIX 2026-09-19 #805（工作树被并行旧缓冲打回，2026-09-20 随 #927 重放）：导出数据/导入数据自「工具」段移入通用段——
            备份是防丢的唯一防线，放太靠后的 tag 用户不知道有这个功能；row id 不变，直达跳转按 closest('.them-sec') 动态取 tag -->
@@ -14087,10 +14087,10 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
         </div>
         <!-- 桌面状态栏左上角文字（用户直派「把固定显示的 Mochi 改成别的」→ 做成可自定义）：
              状态栏是全站一层、不属于某个桌面，故存全局键 desk-brand（xy-home-v2），换联系人桌面不变；
-             空/未设＝默认 Mochi。接线在 personalize.js（paintDeskBrand/bindDeskBrand）。 -->
+             空/未设＝默认 Shizuki。接线在 personalize.js（paintDeskBrand/bindDeskBrand）。 -->
         <div class="set-row" id="row-desk-brand">
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6V4h16v2"/><path d="M9 4h6"/><path d="M12 4v16"/><path d="M9 20h6"/></svg></div>
-          <div class="txt">桌面左上角文字<span class="sub">手机顶部状态栏左上角那行字（默认 Mochi），改成你喜欢的字；留空即恢复默认</span></div>
+          <div class="txt">桌面左上角文字<span class="sub">手机顶部状态栏左上角那行字（默认 Shizuki），改成你喜欢的字；留空即恢复默认</span></div>
           <div class="val" id="desk-brand-val"></div>
           <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
         </div>
@@ -14205,15 +14205,15 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
              退出来又变轻」）——默认静音音频改走 WebAudio 通道，不再向系统声明「本站正在放媒体」＝不把别的
              App 的音量压低；关掉＝回到老路（媒体元素＋通知栏媒体条）。逻辑在 bg-keep.js 的 kaBuildTransducer -->
         <div class="gs-row"><span>保活不抢其他 App 的声音</span><label class="toggle"><input type="checkbox" id="bg-keep-noduck"><span class="tk"></span></label></div>
-        <div class="gs-sub" id="bg-keep-noduck-sub"><b>默认开启</b>：保活那段近无声音频改走「站内音效」那条通道，不再向手机声明「本站正在放媒体」——你在别的 App 听歌 / 看视频时不会被它压低音量，切进切出也不再忽响忽轻。代价：通知栏那条「Mochi 后台保活」不再出现（那条媒体横幅本身就是这次音频通道的占用）；个别只认这条媒体条豁免的浏览器后台收消息可能变差，把本开关关掉即回到老路（有媒体条、会压低别的 App）。上传了自定义保活音频时本开关不参与——那是你要出声放的东西，照旧占用音频通道。</div>
+        <div class="gs-sub" id="bg-keep-noduck-sub"><b>默认开启</b>：保活那段近无声音频改走「站内音效」那条通道，不再向手机声明「本站正在放媒体」——你在别的 App 听歌 / 看视频时不会被它压低音量，切进切出也不再忽响忽轻。代价：通知栏那条「Shizuki 后台保活」不再出现（那条媒体横幅本身就是这次音频通道的占用）；个别只认这条媒体条豁免的浏览器后台收消息可能变差，把本开关关掉即回到老路（有媒体条、会压低别的 App）。上传了自定义保活音频时本开关不参与——那是你要出声放的东西，照旧占用音频通道。</div>
         <!-- #977：后台保活两条硬限制当面铺在行下（用户直派「两功能要提示用户：后台长时间挂着会失效，
              需重新关掉网页打开并重新打开功能；别的 App 刷视频/听音乐会占用音频截断保活，也要写清楚」）。
              红色视觉复用 #961 红条族；完整口径见本组「功能说明」胶囊与 使用说明 第 10 节 -->
-        <div class="gs-sub dict-lock-hint" id="bg-keep-sub">⚠️ <b>两条必知限制（手机/浏览器限制，不是故障）</b>：① <b>别的 App 刷视频、听音乐会把保活截断</b>——它们占用手机音频通道，保活音频被暂停＝保活失效，回到本页才自动恢复，截断期间后台消息收不到；② <b>后台挂久了会失效</b>——系统省电/内存策略会把挂久的页面冻结甚至丢弃重载（Edge「睡眠标签页」/Chrome「内存节省程序」约 30 分钟；手机内存紧张时更快——本页越重，几分钟也可能被丢），<b>失效后请彻底关闭网页重新打开，再把「后台保活」「后台弹窗」开关重新打开</b>。其实被回收后回到本页会自动重载：开关自动恢复、保活在你碰一下页面时就自动接上，数据不丢；<b>止住它最有效的一步＝去 系统设置 → 应用 → 本浏览器（或桌面上的 Mochi）→ 省电 / 电池策略 选「无限制 / 允许后台活动」，再在最近任务里把本站锁定、别横向划掉</b>；⚠ 只关 Edge「睡眠标签页」/ Chrome「内存节省程序」往往白忙活——那两个只管<b>浏览器里的标签页</b>，已添加到桌面的本站是独立应用，改那里管不到它。再把 设置→查看存储 里最占数据的两项清一清（页越轻越不容易被丢）。<br>另外：<b>开着「后台保活」或「后台通知」时，页面不会在后台自动换新版</b>——换新版要重载页面、会把后台运行打断；更新不再弹条提醒，想换新版就彻底关闭网页重开，或到 设置 → 关于 →「检查更新」手动刷（不刷也不影响使用）。</div>
+        <div class="gs-sub dict-lock-hint" id="bg-keep-sub">⚠️ <b>两条必知限制（手机/浏览器限制，不是故障）</b>：① <b>别的 App 刷视频、听音乐会把保活截断</b>——它们占用手机音频通道，保活音频被暂停＝保活失效，回到本页才自动恢复，截断期间后台消息收不到；② <b>后台挂久了会失效</b>——系统省电/内存策略会把挂久的页面冻结甚至丢弃重载（Edge「睡眠标签页」/Chrome「内存节省程序」约 30 分钟；手机内存紧张时更快——本页越重，几分钟也可能被丢），<b>失效后请彻底关闭网页重新打开，再把「后台保活」「后台弹窗」开关重新打开</b>。其实被回收后回到本页会自动重载：开关自动恢复、保活在你碰一下页面时就自动接上，数据不丢；<b>止住它最有效的一步＝去 系统设置 → 应用 → 本浏览器（或桌面上的 Shizuki）→ 省电 / 电池策略 选「无限制 / 允许后台活动」，再在最近任务里把本站锁定、别横向划掉</b>；⚠ 只关 Edge「睡眠标签页」/ Chrome「内存节省程序」往往白忙活——那两个只管<b>浏览器里的标签页</b>，已添加到桌面的本站是独立应用，改那里管不到它。再把 设置→查看存储 里最占数据的两项清一清（页越轻越不容易被丢）。<br>另外：<b>开着「后台保活」或「后台通知」时，页面不会在后台自动换新版</b>——换新版要重载页面、会把后台运行打断；更新不再弹条提醒，想换新版就彻底关闭网页重开，或到 设置 → 关于 →「检查更新」手动刷（不刷也不影响使用）。</div>
         <div class="gs-row"><span>后台通知</span><label class="toggle"><input type="checkbox" id="bg-notify"><span class="tk"></span></label><button class="bg-notify-test" id="bg-notify-test">测试</button></div>
         <!-- v3.26.x：后台弹窗使用说明——要点直接铺在行下（用户直派「后台弹窗要有使用说明、详细说清楚」），
              完整步骤见本行「功能说明」胶囊（settings-help.js #bg-notify）与 使用说明 → 第 10 节 -->
-        <div class="gs-sub" id="bg-notify-sub"><b>后台弹窗＝页面切到后台（锁屏 / 切到别的应用）时，他发消息用系统通知弹横幅。</b>必备：① 本机得有网页通知能力——安卓或电脑上的 Chrome / Edge（Chromium 内核）且 https 打开，或 iPhone / iPad 用 Safari「添加到主屏幕」后从桌面图标打开本站（标签页形态没有这个能力）；小米 / vivo / OPPO 自带浏览器、UC、夸克这些没有通知能力，开不起来；② 允许通知权限（地址栏左侧图标 → 网站设置 → 通知）；③ 本开关（会自动开启「后台保活」——后台不产生消息就无从弹起）；④ 系统设置里给浏览器允许通知、且不限制其后台运行/省电（小米 / 红米还要开「在屏幕上方显示 / 悬浮通知」）。<b>iPhone / iPad：Safari 标签页里没有网页通知能力，要到 Safari「添加到主屏幕」后从桌面图标打开本站，这个开关才开得了</b>——那边能授权、能弹系统通知；但 iOS 不给网页推送服务端，应用被系统收回后不保证弹，所以「后台保活」要一起开着，并可用「桌面消息弹窗」的应用内横幅兜底。点本行「功能说明」看完整步骤与「收不到」的排查，点右侧「测试」＝后台弹窗自测：第一段当场体检（开关/权限/保活/后台服务）并真发一条；成功后再点「现在测（切后台）」按 Home 切后台，第二段会由页面在后台再发一条、回来给结论。<b>⚠ 后台弹窗跟着保活一起：保活被截断/页面被丢弃＝后台弹窗一起停摆</b>（别的 App 刷视频、听歌占用音频；挂后台太久被系统冻结——见上方红字）；失效后彻底关闭网页重新打开，再把两个开关重新打开。<b>还有一条最容易漏：手机开了勿扰 / 免打扰（iPhone 叫「专注模式」）时，通知被系统静默收进通知栏、屏幕上方不弹横幅</b>——网页读不到它，「测试」体检全绿你也可能什么都没看到；先下拉通知栏看那条测试通知在不在，在＝被系统压住（去系统设置关掉勿扰，或把本浏览器 / 桌面上的 Mochi 加进勿扰的允许例外）。</div>
+        <div class="gs-sub" id="bg-notify-sub"><b>后台弹窗＝页面切到后台（锁屏 / 切到别的应用）时，他发消息用系统通知弹横幅。</b>必备：① 本机得有网页通知能力——安卓或电脑上的 Chrome / Edge（Chromium 内核）且 https 打开，或 iPhone / iPad 用 Safari「添加到主屏幕」后从桌面图标打开本站（标签页形态没有这个能力）；小米 / vivo / OPPO 自带浏览器、UC、夸克这些没有通知能力，开不起来；② 允许通知权限（地址栏左侧图标 → 网站设置 → 通知）；③ 本开关（会自动开启「后台保活」——后台不产生消息就无从弹起）；④ 系统设置里给浏览器允许通知、且不限制其后台运行/省电（小米 / 红米还要开「在屏幕上方显示 / 悬浮通知」）。<b>iPhone / iPad：Safari 标签页里没有网页通知能力，要到 Safari「添加到主屏幕」后从桌面图标打开本站，这个开关才开得了</b>——那边能授权、能弹系统通知；但 iOS 不给网页推送服务端，应用被系统收回后不保证弹，所以「后台保活」要一起开着，并可用「桌面消息弹窗」的应用内横幅兜底。点本行「功能说明」看完整步骤与「收不到」的排查，点右侧「测试」＝后台弹窗自测：第一段当场体检（开关/权限/保活/后台服务）并真发一条；成功后再点「现在测（切后台）」按 Home 切后台，第二段会由页面在后台再发一条、回来给结论。<b>⚠ 后台弹窗跟着保活一起：保活被截断/页面被丢弃＝后台弹窗一起停摆</b>（别的 App 刷视频、听歌占用音频；挂后台太久被系统冻结——见上方红字）；失效后彻底关闭网页重新打开，再把两个开关重新打开。<b>还有一条最容易漏：手机开了勿扰 / 免打扰（iPhone 叫「专注模式」）时，通知被系统静默收进通知栏、屏幕上方不弹横幅</b>——网页读不到它，「测试」体检全绿你也可能什么都没看到；先下拉通知栏看那条测试通知在不在，在＝被系统压住（去系统设置关掉勿扰，或把本浏览器 / 桌面上的 Shizuki 加进勿扰的允许例外）。</div>
         <!-- #1059：通知逐条弹（关闭内容去重）——用户直派「联系人发来的多条消息我都要看到弹窗」。
              默认关闭＝保持去重（同内容/近期弹过只弹一条）；打开后每条消息都单独弹系统通知。 -->
         <div class="gs-row"><span>通知逐条弹（关闭去重）</span><label class="toggle"><input type="checkbox" id="bg-notify-nodedup"><span class="tk"></span></label></div>
@@ -14270,7 +14270,7 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
         </div>
         <!-- v3.26.x #185：顶部避让修正——「系统保留/覆盖」两形态 JS 无法区分（信号相同），
              不同机型各属其一：开启=声明本机为覆盖形态（恢复 env 顶部避让+全屏高度含 env），
-             修「Mochi 行与系统时间重叠」；默认关=系统保留形态（修「底部白带」）。
+             修「Shizuki 行与系统时间重叠」；默认关=系统保留形态（修「底部白带」）。
              #978：本项真实门槛是「添加到主屏幕后的独立应用形态」（执行器 forceCover 的
              standalone 就是 ios-pwa-standalone 类），不是「iPhone」这个平台——iPhone 用
              Safari 直接打开时开关同样无效，故撤掉静态「仅 iPhone」胶囊，改由 JS 按形态提示。
@@ -14280,7 +14280,7 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
              夹在那里既藏又混类目。行 id／开关 id 一字未动＝settings-help 功能说明胶囊、
              personalize.js 的形态判定与「去调整」跳转、device.js 的读写与哨兵全部照旧。 -->
         <div class="set-row">
-          <div class="txt">顶部避让修正<span class="sub">只在「添加到主屏幕」后打开（iPhone / iPad 独立应用形态）才有意义；顶部 Mochi 行与手机时间重叠时建议开启，底部出现白带时关闭（改后自动刷新）。浏览器里直接打开时本开关无效果，安卓请用「屏幕适配微调」</span></div>
+          <div class="txt">顶部避让修正<span class="sub">只在「添加到主屏幕」后打开（iPhone / iPad 独立应用形态）才有意义；顶部 Shizuki 行与手机时间重叠时建议开启，底部出现白带时关闭（改后自动刷新）。浏览器里直接打开时本开关无效果，安卓请用「屏幕适配微调」</span></div>
           <label class="toggle"><input type="checkbox" id="safe-top-force"><span class="tk"></span></label>
         </div>
       </div><!-- /set-group tools · safe-top-force -->
@@ -14445,7 +14445,7 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
         <div class="set-row" id="row-changelog">
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 12c0-5.5 3.5-10 10-10 3.7 0 7 2 8.8 5M22 12c0 5.5-3.5 10-10 10-3.7 0-7-2-8.8-5"/></svg></div>
           <div class="txt">版本与更新<span class="sub">当前版本 · 一键更新到最新（更新摘要见开屏公告）</span></div>
-          <div class="val" id="about-ver-val">v8.87.4</div>
+          <div class="val" id="about-ver-val">v8.87.6</div>
           <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
         </div>
         <!-- #606 开源与致谢：开源/私有部署说明 + 灵感来源与致谢（内容与功能介绍页同源，做成独立入口） -->
@@ -14564,7 +14564,7 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
         </div>
       </div>
       </div><!-- /them-sec about -->
-      <div class="ver">辰光玥影 v8.87.4</div>
+      <div class="ver">辰光玥影 v8.87.6</div>
     </div>
 
     <!-- 查看存储（独立页面，v3.26.x） -->
@@ -14993,9 +14993,9 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
         <div class="cal-card glass">
           <div class="lic-hero">
             <div class="lic-hero-top">
-              <div class="lic-title">Mochi 字卡传讯</div>
+              <div class="lic-title">Shizuki 字卡传讯</div>
               <span class="lic-badge">原版</span>
-              <span class="lic-ver">v8.87.4</span>
+              <span class="lic-ver">v8.87.6</span>
             </div>
             <div class="lic-p">原创极简风情侣字卡传讯，不是小手机：黑白灰简约设计，数据全部保存在本地、无需联网；所有内容均为代码触发、按概率运行，联系方可主动发送聊天消息。代码从零编写并完全开源——本作即原版。</div>
             <!-- v3.26.x #648：原版口径澄清——唯一原版使用网站＋其他版本均为开放二传二改产生的二传/二改版 -->
@@ -15119,7 +15119,7 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
           <div class="lic-li">发出的红包约 80% 概率被领取并致谢，24 小时未领取自动退回；长按可退回待领红包；被领取后他还有概率再捎一句（我领他的、他领我的都算；默认开启、默认 60%，开关 / 概率 / 「捎什么内容」三档都在聊天页红包的「设置」里，按每个联系人单独保存）</div>
           <div class="lic-li">他平时也会主动发红包（每天最多 5 次），七夕更爱发大额</div>
           <div class="lic-li">余额不足也能照发照买：直接透支成负数不拦截，后续收红包 / 申请回正</div>
-          <div class="lic-li">「向 Mochi 申请心意币」：点击任意余额行弹出，可给我和他双向充值入账；他也会随机向 Mochi 申请并在聊天留下申请记录——申请概率与每日上限在聊天页红包的「设置」里按每个联系人单独调整（默认 4%、不限次数）</div>
+          <div class="lic-li">「向 Shizuki 申请心意币」：点击任意余额行弹出，可给我和他双向充值入账；他也会随机向 Mochi 申请并在聊天留下申请记录——申请概率与每日上限在聊天页红包的「设置」里按每个联系人单独调整（默认 4%、不限次数）</div>
           <div class="lic-li">心意市集：340+ 件默认商品分 15 类（含药品医护：常备药 / 外伤处理 / 经期关怀，以及节日节令、美妆个护；节日有粽子汤圆月饼，家里有口红面膜暖宝宝），支持搜索、自建商品（名字 / 图片 / 价格 / 默认留言）、编辑与恢复默认商品；他逛市集时会把想要的加进自己的心愿单，并按概率把这份心愿发一张卡片到聊天——点卡片上的【送他】即可一键买下送出（默认开启、默认 60%，概率与开关在「心意集市和心意柜设置」里）</div>
           <div class="lic-li"><b>心意市集·上传我的商品</b>：市集顶部的【＋ 上传我的商品】——用自己的照片当礼物（不传图就用 emoji），填上名字、价格、分类和一句默认留言就能存进市集，自己送、他送、加心愿单都跟默认商品一样能用。同一块里还有【导出商品数据】和【导入商品数据】：导出是一份 json 文件（你上传的图片一起打包），换手机、换浏览器或搬到另一个桌面，选这个文件导入即可还原；同一件商品（名字/分类/价格/图片都一样）会自动跳过，反复导入也不会翻倍。导出只装你自己上传的商品——默认商品、对默认商品的修改与删除、心意币、心愿单、心意柜记录都不包含、也不会被改动；导入时可选「合并」（已有的保留、缺的补上）或「先清空我的商品再导入」，文件里格式不对的条目会被忽略并在提示里说明跳过了几件</div>
           <div class="lic-li">送礼给他：挑商品写心意留言送出，礼物卡片飞进聊天并同步存进心意柜；他每天 5% 概率主动从市集挑礼物回礼（最多 3 次）；反过来我送出的每一份礼物（含心愿卡上点【送他】）都有概率换他回一句——默认开启、默认 60%，「他回什么」可切系统预设话术 / 像正常聊天一样回复 / 混合，开关与概率都在「心意集市和心意柜设置」里</div>
@@ -15664,7 +15664,7 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
               <div class="lic-li"><b>收不到 ① iPhone / iPad</b>：<b>Safari 标签页里没有网页通知能力</b>，所以这个开关在浏览器里开不起来（不是网站坏了）。要 <b>Safari 分享菜单 →「添加到主屏幕」</b>，之后从桌面图标打开本站——那边能授权、能弹系统通知（本机读「通知=已允许」就是这个形态）。装在 iPhone 上也仍要靠「后台保活」把页面撑住：iOS 不给网页推送服务端，应用被系统收回后不保证弹。兜底：<b>设置 → 系统 →「桌面消息弹窗」</b>，不在聊天页时新消息弹应用内横幅，切回应用时还会提示「你不在的时候收到 N 条新消息」。</div>
               <div class="lic-li"><b>收不到 ② 后台本来就没消息</b>：他的聊天消息是按 <b>回复设置 → 主动发送</b> 的「间隔 + 概率」随机产生的。关掉「主动发送」、概率调成 0、或开着<b>「免打扰」</b>（那是本应用自己的档位，把主动发送弱化到最长 3 小时一次），后台就没有东西可弹（这与通知权限无关）；开着<b>「夜间免打扰模式」</b>（原「夜间模式」）时 22:00–7:00 整段不主动发消息，<b>后半夜本来就没有可弹的东西</b>——这些都属设定，不是坏了。</div>
               <div class="lic-li"><b>收不到 ③ 被去重闸门拦了</b>：刚切到后台的 <b>15 秒内</b>不发通知（多半是你刚看完的消息在补触发）；内容上也会去重——与最近 5 分钟聊过、最近 2 分钟弹过、或你刚在前台看过的同一条内容不再重复弹。他的字卡池重复率高，同一句被吞掉属正常，不是坏了。</div>
-              <div class="lic-li"><b>收不到 ④ 手机开了「勿扰 / 免打扰」</b>（系统把横幅压住了）：这是最容易漏、也最常命中的一条。手机的<b>勿扰模式</b>（安卓叫「勿扰 / 免打扰」，iPhone / iPad 是<b>「专注模式」</b>里的勿扰·睡眠·驾驶·工作）会把<b>所有应用</b>的通知<b>静默收进通知栏</b>——屏幕上方不弹横幅、不亮屏、不响铃。它整个发生在系统那一层，<b>网页读不到它的状态</b>，所以会出现「测试体检全绿、通知确实发出去了，你屏幕上却什么都没有」——<b>体检绿 + 你没看到，先查这条</b>。两种情形：自己手动开的，或<b>定时 / 自动开着</b>（夜里到早上那一段自动开、白天忘了关）。<b>一步自查</b>：下拉通知栏，看刚才那条测试通知<b>在不在里面</b>——<b>躺在通知栏、只是没在屏幕上方弹</b>＝被系统压住了，不是链路坏了：去 系统设置 → 通知 → 勿扰 / 免打扰 关掉（iPhone：控制中心 → 点掉当前专注模式），或在勿扰设置里把本浏览器（或桌面上的 Mochi）加进<b>「允许的应用 / 例外」</b>。<b>同一族还有三处会压住横幅</b>：① 通知<b>按类别被静音过</b>——长按某条通知选过「静默 / 减少干扰」，部分新系统还会把不常用的应用自动折进「静默通知」，浏览器那一类里的<b>「网站通知」</b>单独关掉＝总开关开着也不弹；② <b>锁屏显示</b>设成「隐藏通知内容 / 不显示」，于是锁屏上看不见、只有解锁后通知栏里才有；③ iPhone 开过<b>「定时推送摘要」</b>，通知会攒到你指定的时间点才一起出现。电脑端同理：Windows 的<b>「请勿打扰 / 专注助手」</b>、macOS 的<b>「专注模式」</b>开着时也不弹横幅。<b>别和本站自己的两个档搞混</b>：回复设置里的「免打扰」与「夜间免打扰模式」管的是<b>有没有消息可弹</b>，本条说的手机系统勿扰管的是<b>有消息也弹不出来</b>——它在手机系统设置里，网页读不到它的状态、也替你关不掉。</div>
+              <div class="lic-li"><b>收不到 ④ 手机开了「勿扰 / 免打扰」</b>（系统把横幅压住了）：这是最容易漏、也最常命中的一条。手机的<b>勿扰模式</b>（安卓叫「勿扰 / 免打扰」，iPhone / iPad 是<b>「专注模式」</b>里的勿扰·睡眠·驾驶·工作）会把<b>所有应用</b>的通知<b>静默收进通知栏</b>——屏幕上方不弹横幅、不亮屏、不响铃。它整个发生在系统那一层，<b>网页读不到它的状态</b>，所以会出现「测试体检全绿、通知确实发出去了，你屏幕上却什么都没有」——<b>体检绿 + 你没看到，先查这条</b>。两种情形：自己手动开的，或<b>定时 / 自动开着</b>（夜里到早上那一段自动开、白天忘了关）。<b>一步自查</b>：下拉通知栏，看刚才那条测试通知<b>在不在里面</b>——<b>躺在通知栏、只是没在屏幕上方弹</b>＝被系统压住了，不是链路坏了：去 系统设置 → 通知 → 勿扰 / 免打扰 关掉（iPhone：控制中心 → 点掉当前专注模式），或在勿扰设置里把本浏览器（或桌面上的 Shizuki）加进<b>「允许的应用 / 例外」</b>。<b>同一族还有三处会压住横幅</b>：① 通知<b>按类别被静音过</b>——长按某条通知选过「静默 / 减少干扰」，部分新系统还会把不常用的应用自动折进「静默通知」，浏览器那一类里的<b>「网站通知」</b>单独关掉＝总开关开着也不弹；② <b>锁屏显示</b>设成「隐藏通知内容 / 不显示」，于是锁屏上看不见、只有解锁后通知栏里才有；③ iPhone 开过<b>「定时推送摘要」</b>，通知会攒到你指定的时间点才一起出现。电脑端同理：Windows 的<b>「请勿打扰 / 专注助手」</b>、macOS 的<b>「专注模式」</b>开着时也不弹横幅。<b>别和本站自己的两个档搞混</b>：回复设置里的「免打扰」与「夜间免打扰模式」管的是<b>有没有消息可弹</b>，本条说的手机系统勿扰管的是<b>有消息也弹不出来</b>——它在手机系统设置里，网页读不到它的状态、也替你关不掉。</div>
               <div class="lic-li"><b>和「离线消息提醒」的区别</b>：两者完全独立、互不影响。后台弹窗＝<b>页面还在后台运行时</b> 他发消息弹通知（本开关 + 后台保活 + 通知权限）；离线消息提醒＝<b>页面全部关掉后</b>浏览器隔几小时唤醒一次、随机抽一条想念文案弹通知（仅安卓 / 电脑上的 Chrome、Edge 且添加到主屏幕）。哪个不开都不影响另一个。</div>
               <div class="lic-li"><b>代价</b>：开着后台保活＝页面在后台持续运行，比较耗电、也可能发热，不需要时到 设置 → 系统 关掉；通知会在锁屏 / 通知栏显示消息内容，介意就在系统设置里关掉本应用的通知。</div>
               <div class="lic-li"><b>一句话路径</b>：安卓或电脑上的 Chrome / Edge 打开本站 → 允许通知 → 设置 → 系统 打开「后台通知」（自动带上「后台保活」）→ 去系统设置给浏览器开通知、且不限制后台 → 点「测试」看到横幅即成功。</div>
@@ -15726,7 +15726,7 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
               <div class="lic-li"><b>「数据怎么丢了」其实开的是另一个入口</b>：浏览器标签页 与「添加到主屏幕 / 安装」后的独立应用<b>可能各用一套存储</b>（安卓 Edge 尤其如此），两边数据看起来不一样。安装前先「导出数据」、装好后再「导入数据」；两边<b>不要同时打开</b>使用。</div>
               <div class="lic-li"><b>页面变形 / 布局不对</b>：浏览器的「桌面版网站」模式会把设备伪装成电脑（UA、屏幕尺寸、触摸能力全变），识别可能失手。用 设置 → 系统 →「<b>手机布局（强制）</b>」掰回来（或地址栏加 <b>?mobile=1</b> 强开手机布局、<b>?pc=1</b> 强开电脑布局）。</div>
               <div class="lic-li"><b>保活 / 通知被系统悄悄杀掉</b>：系统省电、后台清理、长时间不用都会杀掉后台页面，表现为「以前好好的，现在不弹了」。到<b>系统设置 → 应用 → 该浏览器 → 省电 / 电池策略</b>里选「<b>无限制 / 允许后台活动</b>」，在<b>最近任务</b>里把本站<b>锁定</b>、别横向划掉，然后回本页把开关重新打开一次。<b>关 Edge「睡眠标签页」/ Chrome「内存节省程序」对已加到桌面的本站没有用</b>——那两个只管浏览器标签页（详见第 11 节）。</div>
-              <div class="lic-li"><b>顶部空白 / 底部白带</b>：iOS 安全区（刘海、底部横条）与全屏模拟状态栏的高度在不同机型上会打架。iOS 上出现顶部「Mochi」行与系统时间重叠时，开「<b>顶部避让修正</b>」（设置 → 工具，就在「屏幕适配微调」下面）；底部出现白带则把它关回。</div>
+              <div class="lic-li"><b>顶部空白 / 底部白带</b>：iOS 安全区（刘海、底部横条）与全屏模拟状态栏的高度在不同机型上会打架。iOS 上出现顶部「Shizuki」行与系统时间重叠时，开「<b>顶部避让修正</b>」（设置 → 工具，就在「屏幕适配微调」下面）；底部出现白带则把它关回。</div>
             </div>
           </details>
           <details class="lic-grp">
@@ -18567,7 +18567,7 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
           </div>
           <div class="rp-settings-title">他申请心意币</div>
           <div class="set-row" id="cs-rp-ask-prob">
-            <div class="txt">他申请心意币概率<span class="sub">联系人有概率向 Mochi 申请一笔心意币（记进聊天申请记录），每个联系人可单独设置</span></div>
+            <div class="txt">他申请心意币概率<span class="sub">联系人有概率向 Shizuki 申请一笔心意币（记进聊天申请记录），每个联系人可单独设置</span></div>
             <div class="val" id="cs-rp-ask-prob-val">4%</div>
           </div>
           <div class="set-row" id="cs-rp-ask-daily-max">
@@ -24806,92 +24806,92 @@ else window.addEventListener('load', boot);
 if (window.__mochiLoaded) window.__mochiLoaded.push("pwa.js");
 } catch (__e) { if (window.__mochiErrLoaded) window.__mochiErrLoaded.push("pwa.js"); try { console.error("[JS] pwa.js", __e && __e.message || __e); } catch (x) {} if (window.__jsErrors) window.__jsErrors.push("[pwa.js] " + String(__e && __e.message || __e)); } })();
 window.__mochiBootRetry = function () { try { location.reload(); } catch (e) {} };(function () { function selfContained() { try { return location.protocol === "file:" || !document.querySelector("script[src]"); } catch (e0) { return false; } } function bar() {  if (selfContained()) return;  if (document.getElementById("boot-retry-bar")) return;  var off = 0; try { off = sessionStorage.getItem("mochi-boot-bar-off") === "1" ? 1 : 0; } catch (e6) {}  if (off) return;  var b = document.createElement("div");  b.className = "ver-update-bar"; b.id = "boot-retry-bar"; b.style.cursor = "pointer";  b.style.flexWrap = "wrap"; b.style.rowGap = "6px";  b.innerHTML = "<span class=\"vub-txt\">网络不佳·部分功能没加载完</span><b class=\"vub-act\">点此重试</b><b class=\"vub-act\" id=\"boot-retry-off\">知道了</b>";  b.addEventListener("click", function () { window.__mochiBootRetry(); });  var x = b.querySelector("#boot-retry-off");  if (x) x.addEventListener("click", function (ev) { ev.stopPropagation(); try { sessionStorage.setItem("mochi-boot-bar-off", "1"); } catch (e7) {} if (b.parentNode) b.parentNode.removeChild(b); });  (document.body || document.documentElement).appendChild(b); } function missing() { var e = window.__mochiJsFiles || [], g = window.__mochiLoaded || []; return Math.max(0, e.length - g.length - (window.__mochiErrLoaded || []).length); } function heal() {  try {   if (window.__mochiDataReady && missing() === 0) return;   if (selfContained()) return;   if (!navigator.onLine || missing() === 0) return;   var now = Date.now(), last = 0;   try { last = Number(sessionStorage.getItem("mochi-boot-heal")) || 0; } catch (e2) {}   if (now - last < 7200000) return;   try { sessionStorage.setItem("mochi-boot-heal", String(now)); } catch (e3) {}   setTimeout(function () { try { location.replace(location.href); } catch (e4) {} }, 400);  } catch (e) {} } function sweep() { var ex = (window.__mochiJsFiles || []).length, ok = !!window.__mochiDataReady && ex - (window.__mochiLoaded || []).length - (window.__mochiErrLoaded || []).length <= 0; var b = ok && document.getElementById("boot-retry-bar"); if (b && b.parentNode) b.parentNode.removeChild(b); return ok; } function check(auto) { var ok = sweep(); if (!ok) bar(); if (auto && typeof heal === "function") heal(); } try { document.addEventListener("mochi-restore-done", function () { setTimeout(sweep, 50); }); } catch (e5) {} if (document.readyState === "complete") { setTimeout(function(){check(false);}, 3000); setTimeout(function(){check(true);}, 8000); } else window.addEventListener("load", function () { setTimeout(function(){check(false);}, 3000); setTimeout(function(){check(true);}, 8000); });})();</script>
-<script defer src="js/idb.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('idb.js')"></script>
-<script defer src="js/contacts.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('contacts.js')"></script>
-<script defer src="js/applock.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('applock.js')"></script>
-<script defer src="js/card-lock.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('card-lock.js')"></script>
-<script defer src="js/dcp-master.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('dcp-master.js')"></script>
-<script defer src="js/media-pool.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('media-pool.js')"></script>
-<script defer src="js/storage-slim.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('storage-slim.js')"></script>
-<script defer src="js/perf-check.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('perf-check.js')"></script>
-<script defer src="js/energy-check.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('energy-check.js')"></script>
-<script defer src="js/flash-check.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('flash-check.js')"></script>
-<script defer src="js/img-compress.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('img-compress.js')"></script>
-<script defer src="js/img-ingest.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('img-ingest.js')"></script>
-<script defer src="js/clock.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('clock.js')"></script>
-<script defer src="js/tabs.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('tabs.js')"></script>
-<script defer src="js/desktop-slider.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('desktop-slider.js')"></script>
-<script defer src="js/preset-edit.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('preset-edit.js')"></script>
-<script defer src="js/quote-cards.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('quote-cards.js')"></script>
-<script defer src="js/personalize.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('personalize.js')"></script>
-<script defer src="js/chat.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('chat.js')"></script>
-<script defer src="js/group-chat.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('group-chat.js')"></script>
-<script defer src="js/chatcard.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('chatcard.js')"></script>
-<script defer src="js/chat-settings.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('chat-settings.js')"></script>
-<script defer src="js/reply-settings.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('reply-settings.js')"></script>
-<script defer src="js/fav-settings.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('fav-settings.js')"></script>
-<script defer src="js/default-cards-data.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('default-cards-data.js')"></script>
-<script defer src="js/dict-ext-data.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('dict-ext-data.js')"></script>
-<script defer src="js/default-cards.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('default-cards.js')"></script>
-<script defer src="js/quote-spell.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('quote-spell.js')"></script>
-<script defer src="js/dream-free.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('dream-free.js')"></script>
-<script defer src="js/mood-followup-data.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('mood-followup-data.js')"></script>
-<script defer src="js/mood-reply-cards.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('mood-reply-cards.js')"></script>
-<script defer src="js/ta-mood-data.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-mood-data.js')"></script>
-<script defer src="js/ta-mood.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-mood.js')"></script>
-<script defer src="js/ta-status-data.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-status-data.js')"></script>
-<script defer src="js/music-player.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('music-player.js')"></script>
-<script defer src="js/calendar.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('calendar.js')"></script>
-<script defer src="js/divination.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('divination.js')"></script>
-<script defer src="js/avatar-lib.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('avatar-lib.js')"></script>
-<script defer src="js/ta-ask.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-ask.js')"></script>
-<script defer src="js/ck-question.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ck-question.js')"></script>
-<script defer src="js/incoming-requests.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('incoming-requests.js')"></script>
-<script defer src="js/ta-invite.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-invite.js')"></script>
-<script defer src="js/bg-keep.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('bg-keep.js')"></script>
-<script defer src="js/records.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('records.js')"></script>
-<script defer src="js/call.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('call.js')"></script>
-<script defer src="js/mail.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('mail.js')"></script>
-<script defer src="js/feed.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('feed.js')"></script>
-<script defer src="js/loc-lib.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('loc-lib.js')"></script>
-<script defer src="js/p2-features.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('p2-features.js')"></script>
-<script defer src="js/gift-shop.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('gift-shop.js')"></script>
-<script defer src="js/memo-app.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('memo-app.js')"></script>
-<script defer src="js/memo-arc.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('memo-arc.js')"></script>
-<script defer src="js/my-arc.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('my-arc.js')"></script>
-<script defer src="js/period.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('period.js')"></script>
-<script defer src="js/accounting.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('accounting.js')"></script>
-<script defer src="js/room.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('room.js')"></script>
-<script defer src="js/drift-bottle.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('drift-bottle.js')"></script>
-<script defer src="js/decision.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('decision.js')"></script>
-<script defer src="js/group-decision.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('group-decision.js')"></script>
-<script defer src="js/pong.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('pong.js')"></script>
-<script defer src="js/snake-game.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('snake-game.js')"></script>
-<script defer src="js/breakout.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('breakout.js')"></script>
-<script defer src="js/connect-four.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('connect-four.js')"></script>
-<script defer src="js/coop-mine.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('coop-mine.js')"></script>
-<script defer src="js/fishing.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('fishing.js')"></script>
-<script defer src="js/memory-game.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('memory-game.js')"></script>
-<script defer src="js/gomoku.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('gomoku.js')"></script>
-<script defer src="js/linkup.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('linkup.js')"></script>
-<script defer src="js/match3.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('match3.js')"></script>
-<script defer src="js/auction.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('auction.js')"></script>
-<script defer src="js/arcade.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('arcade.js')"></script>
-<script defer src="js/mood-diary.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('mood-diary.js')"></script>
-<script defer src="js/reading.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('reading.js')"></script>
-<script defer src="js/sfx.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('sfx.js')"></script>
-<script defer src="js/fullscreen.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('fullscreen.js')"></script>
-<script defer src="js/data-backup.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('data-backup.js')"></script>
-<script defer src="js/feature-data.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('feature-data.js')"></script>
-<script defer src="js/cjian.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('cjian.js')"></script>
-<script defer src="js/ta-status.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-status.js')"></script>
-<script defer src="js/feature-hub.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('feature-hub.js')"></script>
-<script defer src="js/settings-help.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('settings-help.js')"></script>
-<script defer src="js/onboarding.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('onboarding.js')"></script>
-<script defer src="js/page-coach.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('page-coach.js')"></script>
-<script defer src="js/card-audit.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('card-audit.js')"></script>
-<script defer src="js/storage-guide.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('storage-guide.js')"></script>
-<script defer src="js/mobile-adapt.js?v=1796893853608" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('mobile-adapt.js')"></script>
+<script defer src="js/idb.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('idb.js')"></script>
+<script defer src="js/contacts.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('contacts.js')"></script>
+<script defer src="js/applock.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('applock.js')"></script>
+<script defer src="js/card-lock.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('card-lock.js')"></script>
+<script defer src="js/dcp-master.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('dcp-master.js')"></script>
+<script defer src="js/media-pool.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('media-pool.js')"></script>
+<script defer src="js/storage-slim.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('storage-slim.js')"></script>
+<script defer src="js/perf-check.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('perf-check.js')"></script>
+<script defer src="js/energy-check.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('energy-check.js')"></script>
+<script defer src="js/flash-check.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('flash-check.js')"></script>
+<script defer src="js/img-compress.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('img-compress.js')"></script>
+<script defer src="js/img-ingest.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('img-ingest.js')"></script>
+<script defer src="js/clock.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('clock.js')"></script>
+<script defer src="js/tabs.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('tabs.js')"></script>
+<script defer src="js/desktop-slider.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('desktop-slider.js')"></script>
+<script defer src="js/preset-edit.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('preset-edit.js')"></script>
+<script defer src="js/quote-cards.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('quote-cards.js')"></script>
+<script defer src="js/personalize.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('personalize.js')"></script>
+<script defer src="js/chat.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('chat.js')"></script>
+<script defer src="js/group-chat.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('group-chat.js')"></script>
+<script defer src="js/chatcard.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('chatcard.js')"></script>
+<script defer src="js/chat-settings.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('chat-settings.js')"></script>
+<script defer src="js/reply-settings.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('reply-settings.js')"></script>
+<script defer src="js/fav-settings.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('fav-settings.js')"></script>
+<script defer src="js/default-cards-data.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('default-cards-data.js')"></script>
+<script defer src="js/dict-ext-data.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('dict-ext-data.js')"></script>
+<script defer src="js/default-cards.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('default-cards.js')"></script>
+<script defer src="js/quote-spell.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('quote-spell.js')"></script>
+<script defer src="js/dream-free.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('dream-free.js')"></script>
+<script defer src="js/mood-followup-data.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('mood-followup-data.js')"></script>
+<script defer src="js/mood-reply-cards.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('mood-reply-cards.js')"></script>
+<script defer src="js/ta-mood-data.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-mood-data.js')"></script>
+<script defer src="js/ta-mood.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-mood.js')"></script>
+<script defer src="js/ta-status-data.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-status-data.js')"></script>
+<script defer src="js/music-player.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('music-player.js')"></script>
+<script defer src="js/calendar.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('calendar.js')"></script>
+<script defer src="js/divination.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('divination.js')"></script>
+<script defer src="js/avatar-lib.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('avatar-lib.js')"></script>
+<script defer src="js/ta-ask.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-ask.js')"></script>
+<script defer src="js/ck-question.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ck-question.js')"></script>
+<script defer src="js/incoming-requests.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('incoming-requests.js')"></script>
+<script defer src="js/ta-invite.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-invite.js')"></script>
+<script defer src="js/bg-keep.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('bg-keep.js')"></script>
+<script defer src="js/records.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('records.js')"></script>
+<script defer src="js/call.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('call.js')"></script>
+<script defer src="js/mail.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('mail.js')"></script>
+<script defer src="js/feed.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('feed.js')"></script>
+<script defer src="js/loc-lib.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('loc-lib.js')"></script>
+<script defer src="js/p2-features.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('p2-features.js')"></script>
+<script defer src="js/gift-shop.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('gift-shop.js')"></script>
+<script defer src="js/memo-app.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('memo-app.js')"></script>
+<script defer src="js/memo-arc.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('memo-arc.js')"></script>
+<script defer src="js/my-arc.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('my-arc.js')"></script>
+<script defer src="js/period.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('period.js')"></script>
+<script defer src="js/accounting.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('accounting.js')"></script>
+<script defer src="js/room.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('room.js')"></script>
+<script defer src="js/drift-bottle.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('drift-bottle.js')"></script>
+<script defer src="js/decision.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('decision.js')"></script>
+<script defer src="js/group-decision.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('group-decision.js')"></script>
+<script defer src="js/pong.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('pong.js')"></script>
+<script defer src="js/snake-game.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('snake-game.js')"></script>
+<script defer src="js/breakout.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('breakout.js')"></script>
+<script defer src="js/connect-four.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('connect-four.js')"></script>
+<script defer src="js/coop-mine.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('coop-mine.js')"></script>
+<script defer src="js/fishing.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('fishing.js')"></script>
+<script defer src="js/memory-game.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('memory-game.js')"></script>
+<script defer src="js/gomoku.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('gomoku.js')"></script>
+<script defer src="js/linkup.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('linkup.js')"></script>
+<script defer src="js/match3.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('match3.js')"></script>
+<script defer src="js/auction.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('auction.js')"></script>
+<script defer src="js/arcade.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('arcade.js')"></script>
+<script defer src="js/mood-diary.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('mood-diary.js')"></script>
+<script defer src="js/reading.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('reading.js')"></script>
+<script defer src="js/sfx.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('sfx.js')"></script>
+<script defer src="js/fullscreen.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('fullscreen.js')"></script>
+<script defer src="js/data-backup.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('data-backup.js')"></script>
+<script defer src="js/feature-data.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('feature-data.js')"></script>
+<script defer src="js/cjian.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('cjian.js')"></script>
+<script defer src="js/ta-status.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-status.js')"></script>
+<script defer src="js/feature-hub.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('feature-hub.js')"></script>
+<script defer src="js/settings-help.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('settings-help.js')"></script>
+<script defer src="js/onboarding.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('onboarding.js')"></script>
+<script defer src="js/page-coach.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('page-coach.js')"></script>
+<script defer src="js/card-audit.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('card-audit.js')"></script>
+<script defer src="js/storage-guide.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('storage-guide.js')"></script>
+<script defer src="js/mobile-adapt.js?v=1796894826800" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('mobile-adapt.js')"></script>
 <!-- PERF-PLAN 阶段 1：上一行是 ext 外置脚本 defer 注入锚，构建时被整体替换为 35 个外置 js 标签；本行说明必须连同注释符号一起整体留在注释内，勿删。#797 教训：说明若写在注释结尾之外＝变正文裸文本（全页面右侧白色乱码条），其中的标签样本会被浏览器当真开标签，吞掉其后全部尾部 DOM -->
 
   <!-- PWA 安装到桌面按钮（Chrome/Edge 触发 beforeinstallprompt 时显示） -->
@@ -24914,4 +24914,4 @@ window.__mochiBootRetry = function () { try { location.reload(); } catch (e) {} 
 </body>
 </html>
 
-<!-- __MOCHI_EOF__ mxhc7ezs -->
+<!-- __MOCHI_EOF__ mxhcs9ww -->

@@ -810,17 +810,17 @@ bindLabel('lbl-user', 'lbl-user');
 bindLabel('lbl-partner', 'lbl-partner');
 function brandText() {
 const v = gStore.get('desk-brand');
-return (v && v.trim()) ? v : 'Mochi';
+return (v && v.trim()) ? v : 'Shizuki';
 }
 window.mochiBrandText = brandText;
 window.mochiCoinBrand = function () {
-try { return brandText(); } catch (e) { return 'Mochi'; }
+try { return brandText(); } catch (e) { return 'Shizuki'; }
 };
 function paintDeskBrand() {
 const el = document.getElementById('desk-brand');
 if (el) el.textContent = brandText();
 const val = document.getElementById('desk-brand-val');
-if (val) val.textContent = gStore.get('desk-brand') || '默认（Mochi）';
+if (val) val.textContent = gStore.get('desk-brand') || '默认（Shizuki）';
 try { if (window.mochiRefreshCoinBrand) window.mochiRefreshCoinBrand(); } catch (e) {}
 }
 function bindDeskBrand() {

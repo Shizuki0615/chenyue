@@ -7,7 +7,7 @@ const uid = window.activePrefix();
 const store = window.activeStore();
 function coinBrandNow() {
 try { if (window.mochiCoinBrand) return window.mochiCoinBrand(); } catch (e) {}
-return 'Mochi';
+return 'Shizuki';
 }
 window.mochiRefreshCoinBrand = function () {
 try {

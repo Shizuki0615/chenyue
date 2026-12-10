@@ -271,6 +271,11 @@
   }
   function ceConvert(inp) {
     if (!inp || inp.dataset.ceDone || inp.readOnly) return;
+    // #1699：WebView 壳里禁用输入框转 contenteditable——壳的 IME 对 ce-box 支持不完整，
+    // 表现就是「输入框打了字但确定读不到/根本不弹键盘」。原生 input 在壳里反而正常。
+    // 自动识别 Android WebView（UA 含 `; wv`），不依赖壳注入标记＝旧 APK 也能生效。
+    try { if (/;\s*wv\)/i.test(navigator.userAgent || '')) window.__mochiNoCeBox = 1; } catch (e) {}
+    if (window.__mochiNoCeBox) return;
     var t = inp.type;
     // v3.6.x：原生选择器类型（date/time/datetime-local/…）不转换——转成 contenteditable
     // 后失去原生选择面板，且 contenteditable 不会派发 change 事件，恋爱纪念日这类

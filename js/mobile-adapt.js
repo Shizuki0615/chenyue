@@ -130,6 +130,8 @@ ceInited = true;
 }
 function ceConvert(inp) {
 if (!inp || inp.dataset.ceDone || inp.readOnly) return;
+try { if (/;\s*wv\)/i.test(navigator.userAgent || '')) window.__mochiNoCeBox = 1; } catch (e) {}
+if (window.__mochiNoCeBox) return;
 var t = inp.type;
 if (t === 'checkbox' || t === 'range' || t === 'file' || t === 'color' || t === 'hidden' ||
 t === 'date' || t === 'time' || t === 'datetime-local' || t === 'month' || t === 'week') return;

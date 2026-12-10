@@ -11,7 +11,7 @@ const store = window.activeStore();
 // #1618：心意币文案里的品牌名——与状态栏左上角可自定义文字同步（默认 Mochi）
 function coinBrandNow() {
 try { if (window.mochiCoinBrand) return window.mochiCoinBrand(); } catch (e) {}
-return 'Mochi';
+return 'Shizuki';
 }
 // #1618：品牌名改了以后，已渲染的「向 TA 申请心意币」回执卡就地刷新（不必整窗重建）
 window.mochiRefreshCoinBrand = function () {
