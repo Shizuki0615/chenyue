@@ -276,6 +276,24 @@
     return false;
   }
 
+  // #1693：壳（WebView）的原生返回键/侧滑统一入口——与 plus 返回键同一套优先级：
+  // 先收键盘 → 再关浮层 → 主页 tab 回桌面 → 桌面再返回退出 → 其他页面走页面栈。
+  window.mochiNativeBack = function () {
+    try { if (dismissKb()) return 'keyboard'; } catch (e) {}
+    try { if (closeLayers()) return 'layer'; } catch (e) {}
+    const cur = currentId();
+    if (MAIN_PAGES[cur]) {
+      if (cur !== 'page-phone') {
+        stack.length = 0;
+        stack.push('page-phone');
+        try { show('page-phone'); } catch (e) {}
+        return 'page';
+      }
+      return 'exit';
+    }
+    try { goBack('page-phone'); return 'page'; } catch (e) { return 'exit'; }
+  };
+
   // 键盘优先：返回键先收键盘（用户口径：弹窗/键盘开着时第一次返回只关它们）
   function kbOpen() {
     try { const k = window.__mochiAndroidKb && window.__mochiAndroidKb(); if (k && k.kbActive) return true; } catch (e) {}

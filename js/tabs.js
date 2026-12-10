@@ -194,6 +194,21 @@ try { if (window.mochiDeskGridBack && window.mochiDeskGridBack()) return true; }
 try { if (window.mochiReadingBack && window.mochiReadingBack()) return true; } catch (e) {}
 return false;
 }
+window.mochiNativeBack = function () {
+try { if (dismissKb()) return 'keyboard'; } catch (e) {}
+try { if (closeLayers()) return 'layer'; } catch (e) {}
+const cur = currentId();
+if (MAIN_PAGES[cur]) {
+if (cur !== 'page-phone') {
+stack.length = 0;
+stack.push('page-phone');
+try { show('page-phone'); } catch (e) {}
+return 'page';
+}
+return 'exit';
+}
+try { goBack('page-phone'); return 'page'; } catch (e) { return 'exit'; }
+};
 function kbOpen() {
 try { const k = window.__mochiAndroidKb && window.__mochiAndroidKb(); if (k && k.kbActive) return true; } catch (e) {}
 const ae = document.activeElement;

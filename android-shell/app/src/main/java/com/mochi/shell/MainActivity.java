@@ -297,7 +297,6 @@ public class MainActivity extends Activity {
 
         askIgnoreBattery();
         setupBackGesture();
-        applyGestureExclusion();
         // 每次启动明确显示壳版本，便于确认覆盖安装是否真的成功
         try {
             Toast.makeText(this, "壳 " + BuildConfig.SHELL_STAMP, Toast.LENGTH_LONG).show();
@@ -326,16 +325,28 @@ public class MainActivity extends Activity {
 
     private void applyGestureExclusion() {
         if (Build.VERSION.SDK_INT < 29 || web == null) return;
+        // #1693：不再拦截系统侧滑——拦截后手势完全没反应。侧滑交给系统返回，
+        // 再由 goBackInApp() 走页面自己的返回栈（关浮层/退页/桌面退出）。
         web.post(() -> {
-            try {
-                int w = Math.round(40 * getResources().getDisplayMetrics().density);
-                int h = Math.max(web.getHeight(), 1);
-                int vw = Math.max(web.getWidth(), 1);
-                web.setSystemGestureExclusionRects(java.util.Arrays.asList(
-                        new android.graphics.Rect(0, 0, w, h),
-                        new android.graphics.Rect(vw - w, 0, vw, h)));
-            } catch (Exception ignored) {}
+            try { web.setSystemGestureExclusionRects(java.util.Collections.emptyList()); } catch (Exception ignored) {}
         });
+    }
+
+    // 壳的返回键/侧滑统一走页面自己的返回逻辑（mochiNativeBack 返回 exit 才真退出）
+    private void goBackInApp() {
+        if (web == null) { finish(); return; }
+        try {
+            web.evaluateJavascript(
+                    "(function(){try{if(window.mochiNativeBack)return window.mochiNativeBack();}catch(e){}return 'exit';})()",
+                    value -> {
+                        try {
+                            String v = value == null ? "" : value.replace("\"", "");
+                            if (v.isEmpty() || "exit".equals(v)) finish();
+                        } catch (Exception ignored) {}
+                    });
+        } catch (Exception e) {
+            finish();
+        }
     }
 
     private void setupBackGesture() {
@@ -343,10 +354,7 @@ public class MainActivity extends Activity {
             try {
                 getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                         android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
-                        () -> {
-                            if (web != null && web.canGoBack()) web.goBack();
-                            else finish();
-                        });
+                        () -> goBackInApp());
             } catch (Exception ignored) {}
         }
     }
@@ -424,8 +432,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        goBackInApp();
     }
 
     @Override
