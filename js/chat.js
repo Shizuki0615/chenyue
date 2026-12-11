@@ -7385,6 +7385,14 @@ const _rl = presetReplyPick('读书·婉拒', READING_DECLINE); if (_rl) addOut(
 }, randInt(700, 1400));
 }
 window.sendTaInvite = sendTaInvite;
+const INVITE_REPLY_QUIET_MS = 120000;
+function inviteShouldYieldToReply() {
+try {
+if (typingOn) return true; // 他的回复正在输入中＝这一发回复还没落地
+if (rlUserSpokeAt && Date.now() - rlUserSpokeAt < INVITE_REPLY_QUIET_MS) return true; // 你刚说完话
+} catch (e) {}
+return false;
+}
 function tryActiveInvite(c) {
 if (!chatVisible()) return false;
 if (!hit(cfgn(c, 'ai-invite-prob', 100))) return false;
@@ -7451,7 +7459,7 @@ if (!(prob > 0)) prob = 30;
 if (cfgn(c, 'dnd-en', 0) === 1) prob = 10;
 if (!hit(prob)) return;
 if (hit(cfgn(c, 'touch-prob', 5))) { performPoke(); return; }
-if (tryActiveInvite(c)) return;
+if (!inviteShouldYieldToReply() && tryActiveInvite(c)) return;
 if (window.ckQuestionTry && window.ckQuestionTry(c)) return;
 (async () => {
 try { await ensureReplyCardsReady(); } catch (e) {}

@@ -9795,6 +9795,18 @@ const _rl = presetReplyPick('读书·婉拒', READING_DECLINE); if (_rl) addOut(
 }, randInt(700, 1400));
 }
 window.sendTaInvite = sendTaInvite;
+// 2026-12-11：主动邀请给「进行中的回复」让路——你刚发过消息（回复还排着/正在输入中）时，
+// 这一轮不把主动消息变成邀请。旧写法 tryActiveInvite 命中就直接 return，用户看到的是
+// 「我给他发一大堆消息，他的回复却是一个猜拳邀请」；普通回复链与普通主动消息不受影响，
+// 手动「让 TA 邀请我」也不走这里。窗口取 2 分钟：最后一条消息之后这么久内都算在聊。
+const INVITE_REPLY_QUIET_MS = 120000;
+function inviteShouldYieldToReply() {
+  try {
+    if (typingOn) return true; // 他的回复正在输入中＝这一发回复还没落地
+    if (rlUserSpokeAt && Date.now() - rlUserSpokeAt < INVITE_REPLY_QUIET_MS) return true; // 你刚说完话
+  } catch (e) {}
+  return false;
+}
 function tryActiveInvite(c) {
 if (!chatVisible()) return false;
 // 2026-10-28：五类主动邀请共用的总闸（100＝不打折）；未命中就走普通主动消息，不叠任何邀请门
@@ -9875,7 +9887,8 @@ if (!(prob > 0)) prob = 30;
 if (cfgn(c, 'dnd-en', 0) === 1) prob = 10;
 if (!hit(prob)) return;
 if (hit(cfgn(c, 'touch-prob', 5))) { performPoke(); return; }
-if (tryActiveInvite(c)) return;
+// 2026-12-11：正在回复你（或你刚发完）时邀请让路——见 inviteShouldYieldToReply
+if (!inviteShouldYieldToReply() && tryActiveInvite(c)) return;
 if (window.ckQuestionTry && window.ckQuestionTry(c)) return;
 // v3.27.x：主动发送前先确保字卡池就绪——冷启动挂起大键时同步读池是空库，
 // 主动消息也会落「在吗？」兜底；等待取回完成再构建 pool（专属优先、上限 8s 对齐 IDB）
