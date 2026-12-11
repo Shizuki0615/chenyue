@@ -187,14 +187,17 @@
     const eff = window.dcpEff ? window.dcpEff(p) : p;
     return Math.random() * 100 < (window.icProb ? window.icProb(eff) : eff);
   }
-  window.taInviteDraw = function (c) {
+  // opts.skip：调用方要求本轮跳过的邀请门（当前只有猜拳/游戏/读书会给进行中的回复让路，
+  // 见 chat.js inviteShouldYieldToReply）。贴贴不在 skip 的适用范围，传了也不生效。
+  window.taInviteDraw = function (c, opts) {
     try {
+      const skip = (opts && Array.isArray(opts.skip)) ? opts.skip : [];
       const d = tiLoad();
-      if (gn(c, 'ai-rps-en', 1) === 1 && hit(gn(c, 'ai-rps-prob', 8))) {
+      if (skip.indexOf('rps') < 0 && gn(c, 'ai-rps-en', 1) === 1 && hit(gn(c, 'ai-rps-prob', 8))) {
         const q = drawFrom(enabledPool(d, ['rps']));
         if (q) return q;
       }
-      if (gn(c, 'ai-game-en', 1) === 1 && hit(gn(c, 'ai-game-prob', 5))) {
+      if (skip.indexOf('game') < 0 && gn(c, 'ai-game-en', 1) === 1 && hit(gn(c, 'ai-game-prob', 5))) {
         const q = drawFrom(enabledPool(d, ['pong', 'snake']));
         if (q) return q;
       }

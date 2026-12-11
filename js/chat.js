@@ -7385,16 +7385,25 @@ const _rl = presetReplyPick('读书·婉拒', READING_DECLINE); if (_rl) addOut(
 }, randInt(700, 1400));
 }
 window.sendTaInvite = sendTaInvite;
-function tryActiveInvite(c) {
+const INVITE_REPLY_QUIET_MS = 120000;
+function inviteShouldYieldToReply() {
+try {
+if (typingOn) return true; // 他的回复正在输入中＝这一发回复还没落地
+if (rlUserSpokeAt && Date.now() - rlUserSpokeAt < INVITE_REPLY_QUIET_MS) return true; // 你刚说完话
+} catch (e) {}
+return false;
+}
+function tryActiveInvite(c, opts) {
 if (!chatVisible()) return false;
 if (!hit(cfgn(c, 'ai-invite-prob', 100))) return false;
+const yieldReply = !!(opts && opts.yieldReply);
 const name = chatPartnerName();
 let inv = null;
 if (window.taInviteDraw) {
-inv = window.taInviteDraw(c);
+inv = window.taInviteDraw(c, yieldReply ? { skip: ['rps', 'game'] } : null);
 } else {
-if (cfgn(c, 'ai-rps-en', 1) === 1 && hit(cfgn(c, 'ai-rps-prob', 8))) inv = { kind: 'rps', text: '想和你猜拳，来一局？' };
-else if (cfgn(c, 'ai-game-en', 1) === 1 && hit(cfgn(c, 'ai-game-prob', 5))) { // #301：邀请池扩到六款（原 pong/snake 二选一）
+if (!yieldReply && cfgn(c, 'ai-rps-en', 1) === 1 && hit(cfgn(c, 'ai-rps-prob', 8))) inv = { kind: 'rps', text: '想和你猜拳，来一局？' };
+else if (!yieldReply && cfgn(c, 'ai-game-en', 1) === 1 && hit(cfgn(c, 'ai-game-prob', 5))) { // #301：邀请池扩到六款（原 pong/snake 二选一）
 const GINV_POOL = [
 { kind: 'pong', text: '想和你玩一局 Pong，来吗？' },
 { kind: 'snake', text: '想和你玩双人贪吃蛇，来吗？' },
@@ -7405,7 +7414,7 @@ const GINV_POOL = [
 ];
 inv = GINV_POOL[Math.floor(Math.random() * GINV_POOL.length)]; }
 }
-if (!inv && cfgn(c, 'ai-reading-en', 1) === 1 && hit(cfgn(c, 'ai-reading-prob', 5))) {
+if (!inv && !yieldReply && cfgn(c, 'ai-reading-en', 1) === 1 && hit(cfgn(c, 'ai-reading-prob', 5))) {
 inv = { kind: 'reading', text: READING_INVITE_LINES[Math.floor(Math.random() * READING_INVITE_LINES.length)] };
 }
 if (!inv && cfgn(c, 'ai-music-en', 1) === 1 && hit(cfgn(c, 'ai-music-prob', 5))) {
@@ -7451,7 +7460,7 @@ if (!(prob > 0)) prob = 30;
 if (cfgn(c, 'dnd-en', 0) === 1) prob = 10;
 if (!hit(prob)) return;
 if (hit(cfgn(c, 'touch-prob', 5))) { performPoke(); return; }
-if (tryActiveInvite(c)) return;
+if (tryActiveInvite(c, { yieldReply: inviteShouldYieldToReply() })) return;
 if (window.ckQuestionTry && window.ckQuestionTry(c)) return;
 (async () => {
 try { await ensureReplyCardsReady(); } catch (e) {}

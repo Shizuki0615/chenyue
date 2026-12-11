@@ -142,14 +142,15 @@ function hit(p) {
 const eff = window.dcpEff ? window.dcpEff(p) : p;
 return Math.random() * 100 < (window.icProb ? window.icProb(eff) : eff);
 }
-window.taInviteDraw = function (c) {
+window.taInviteDraw = function (c, opts) {
 try {
+const skip = (opts && Array.isArray(opts.skip)) ? opts.skip : [];
 const d = tiLoad();
-if (gn(c, 'ai-rps-en', 1) === 1 && hit(gn(c, 'ai-rps-prob', 8))) {
+if (skip.indexOf('rps') < 0 && gn(c, 'ai-rps-en', 1) === 1 && hit(gn(c, 'ai-rps-prob', 8))) {
 const q = drawFrom(enabledPool(d, ['rps']));
 if (q) return q;
 }
-if (gn(c, 'ai-game-en', 1) === 1 && hit(gn(c, 'ai-game-prob', 5))) {
+if (skip.indexOf('game') < 0 && gn(c, 'ai-game-en', 1) === 1 && hit(gn(c, 'ai-game-prob', 5))) {
 const q = drawFrom(enabledPool(d, ['pong', 'snake']));
 if (q) return q;
 }
