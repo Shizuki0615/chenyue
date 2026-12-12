@@ -42,6 +42,16 @@
   const CATS_TI = [['rps', '猜拳邀请'], ['pong', 'Pong 邀请'], ['snake', '贪吃蛇邀请'], ['cuddle', '贴贴邀请']];
   const KIND_OF = {};
   CATS_TI.forEach(([k]) => { KIND_OF[k] = k; });
+  // 2026-12-12：字卡库只预置了 Pong/贪吃蛇，而「主动邀请玩游戏」按设置说明是六款随机，
+  // 旧抽取只查 ['pong','snake']，另外四款永远出不来（用户报障）。库里没有对应条目的款
+  // 就地从这些内置话术抽；库里有条目的款仍按库抽，尊重逐条开关/自定义。
+  const GAME_KINDS = ['pong', 'snake', 'gomoku', 'linkup', 'match3', 'auction'];
+  const GAME_EXTRA_LINES = {
+    gomoku: ['想和你玩一局五子棋，来吗？', '下一盘五子棋？这次我可不让着你了', '棋盘摆好了，来跟我下五子棋'],
+    linkup: ['来玩连连看嘛，一起清完整张棋盘', '连连看来一局？看谁先清完', '想和你玩连连看，来不来'],
+    match3: ['一起玩消消乐呀，冲个目标分', '消消乐时间到，来一局？', '陪我玩一局消消乐嘛'],
+    auction: ['拍卖会上新啦，来跟我抢拍品呀', '陪我去拍卖会举一次牌？', '拍卖会开场了，来出价']
+  };
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
   function toast(t) { if (typeof window.toast === 'function') window.toast(t); }
 
@@ -172,9 +182,33 @@
     const pgOff = function (q) { return !!(q.isPreset === true && q.kind && window.presetGroup && window.presetGroup.isOff('ta-invite', q.kind)); };
     return d.questions.filter(q => q && q.enabled !== false && q.text && kinds.indexOf(q.kind) >= 0 && (useDefault || q.isPreset !== true) && !pgOff(q));
   }
+  // 六款游戏的候选池：库里有启用条目的款按库抽；库里有条目但被用户全关掉的款直接跳过
+  //（不拿内置兜底绕过用户的关闭）；库里完全没有条目的款才用 GAME_EXTRA_LINES 兜底。
+  function gameInviteCandidates(d) {
+    const out = [];
+    const useDefault = (d.settings || {}).useDefault !== false;
+    GAME_KINDS.forEach(function (k) {
+      const pool = enabledPool(d, [k]);
+      if (pool.length) { out.push({ kind: k, pool: pool }); return; }
+      const hasBank = (d.questions || []).some(function (q) { return q && q.kind === k; });
+      // 内置兜底也算系统预设：用户关掉「使用系统预设」或整类停用时不再补
+      const pgOff = !!(window.presetGroup && window.presetGroup.isOff('ta-invite', k));
+      if (!hasBank && useDefault && !pgOff && GAME_EXTRA_LINES[k]) out.push({ kind: k, lines: GAME_EXTRA_LINES[k] });
+    });
+    return out;
+  }
+  function pickGameInvite(d) {
+    const cand = gameInviteCandidates(d);
+    if (!cand.length) return null;
+    const c1 = cand[Math.floor(Math.random() * cand.length)];
+    if (c1.pool) return drawFrom(c1.pool);
+    const lines = c1.lines;
+    return { id: 'iv_auto_' + c1.kind, kind: c1.kind, text: lines[Math.floor(Math.random() * lines.length)] };
+  }
   // 自动链路抽取（chat.js tryActiveInvite 调用）：保持旧版权重语义——
   // 先掷猜拳门（ai-rps-en/ai-rps-prob），命中且猜拳池有货则出猜拳；
-  // 否则掷游戏门（ai-game-en/ai-game-prob），从 Pong+贪吃蛇池抽；
+  // 否则掷游戏门（ai-game-en/ai-game-prob），从六款游戏里等概率抽一款
+  //（库里有条目的按库抽，其余四款用内置兜底话术，见 GAME_EXTRA_LINES）；
   // 最后掷贴贴门（ai-cuddle-en/ai-cuddle-prob），从贴贴池抽（默认开 5%，与另两门独立）。
   // c 为联系人回复设置对象（cfg()），缺字段回退默认值（与 reply-settings 默认一致）。
   function gn(c, k, def) { try { const v = c ? c[k] : undefined; return (typeof v === 'number' && !isNaN(v)) ? v : def; } catch (e) { return def; } }
@@ -198,7 +232,7 @@
         if (q) return q;
       }
       if (skip.indexOf('game') < 0 && gn(c, 'ai-game-en', 1) === 1 && hit(gn(c, 'ai-game-prob', 5))) {
-        const q = drawFrom(enabledPool(d, ['pong', 'snake']));
+        const q = pickGameInvite(d);
         if (q) return q;
       }
       // v3.14.x：贴贴门——情侣贴贴互动邀请（同意后 TA 回应一句，不开游戏半框）
