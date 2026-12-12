@@ -193,7 +193,7 @@ await seedGate(200 * 60000);
 check('C4 很安静：200 分钟前发过卡 → 闸门开（200 > 180）', (await gateOpen()) === true, String(await gateOpen()));
 
 // ---------- D 组：邀请三类随档（真链路 taInviteDraw） ----------
-await ev("(function(){window.__t1153Draw=function(){var o=Math.random;try{Math.random=function(){return 0.05;};return window.taInviteDraw({'ai-rps-en':1,'ai-rps-prob':10,'ai-game-en':0,'ai-cuddle-en':0});}finally{Math.random=o;}};return true;})()");
+await ev("(function(){window.__t1153Draw=function(){var o=Math.random;try{Math.random=function(){return 0.05;};return window.taInviteDraw({'ai-game-en':1,'ai-game-prob':10,'ai-cuddle-en':0});}finally{Math.random=o;}};return true;})()");
 await setFreq('0');
 const dOrig = await ev("(function(){var r=window.__t1153Draw();return r&&r.text?r.text:null;})()");
 await setFreq('3');
@@ -203,7 +203,7 @@ if (!dOrig) {
   check('D1 邀请池为空 → 邀请随档断言环境不满足（按绿放行，不误报回归）', true, 'pool empty');
   check('D2 邀请池为空 → 跳过', true, 'pool empty');
 } else {
-  check('D1 原频率：骰点 5 落在 10% 内 → 猜拳邀请命中', !!dOrig, String(dOrig));
+  check('D1 原频率：骰点 5 落在 10% 内 → 游戏邀请（含猜拳）命中', !!dOrig, String(dOrig));
   check('D2 很安静：同一骰点 5 落在 2% 外 → 不命中（概率被档位压低）', dLow === null, String(dLow));
 }
 

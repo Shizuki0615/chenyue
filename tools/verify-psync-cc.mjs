@@ -45,7 +45,7 @@ check('A4 设置页 psync-en 开关行 + psync-status 说明行',
 check('A5 回复设置 ai-cc-en 开关行 + ai-cc-prob stepper(step=1)',
   tpl.includes('id="ai-cc-en"') && /data-k="ai-cc-prob"[^>]*data-step="1"/.test(tpl));
 {
-  const n = (rset.match(/'ai-rps-en', 'ai-game-en', 'ai-cuddle-en', 'ai-cc-en', 'ckq-en'\]/g) || []).length;
+  const n = (rset.match(/'ai-game-en', 'ai-cuddle-en', 'ai-cc-en', 'ckq-en'\]/g) || []).length;
   const d = rset.includes("'ai-cc-en': 1") && rset.includes("'ai-cc-prob': 4");
   check('A6 DEFAULTS 声明 + 三处开关数组均含 ai-cc-en', d && n === 3, { arraysHit: n });
 }

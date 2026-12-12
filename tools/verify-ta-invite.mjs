@@ -3,14 +3,14 @@
 //          【邀请】让对方现在邀请一次的功能；③邀请缺少正常情侣的贴贴互动内容。
 // 实现：新建 ta-invite.js（预设 20 条入库：4 猜拳+3 Pong+3 贪吃蛇+v3.14.x 贴贴 10 条，逐条开关/
 //       总开关/自定义/分组/批量导入/搜索/双入口/IDB 权威恢复）；chat.js tryActiveInvite 改从库抽
-//       （保持 ai-rps-en/prob、ai-game-en/prob、ai-cuddle-en/prob 门控语义）+ triggerTaInviteNow
+//       （2026-12-12 起猜拳并入 ai-game-en/prob，另保留 ai-cuddle-en/prob 门）+ triggerTaInviteNow
 //       手动触发；贴贴同意后轻震动 + TA 回应一句（CUDDLE_REPLIES），拒绝走专属婉拒池；
 //       template.html 加字卡库双入口、管理页 page-ta-invite、more-grid-ask 邀请按钮、贴贴设置行。
 // 用例：
 //   T1 入库：__tiBankInfo total/preset=20、mine=0；双入口与计数
 //   T2 管理页：主入口系统预设视图（4 分类子标签）、我的添加入口、返回、全屏态无 tabbar
 //   T3 自定义：批量导入 2 条 Pong + 表单加 1 条贪吃蛇 + 删除 1 条
-//   T4 抽取门控：rps 门 100% 出猜拳；仅游戏门开时出六款游戏（含 Pong/贪吃蛇之外的款）；仅贴贴门开出贴贴；三关返回 null；useDefault 关只用自定义
+//   T4 抽取门控：2026-12-12 猜拳并入游戏门——游戏门 100% 时出七款游戏（含猜拳与 Pong/贪吃蛇之外的款）；仅贴贴门开出贴贴；两关返回 null；useDefault 关只用自定义
 //   T5 手动触发：triggerTaInviteNow 发邀请消息 + 弹同意/拒绝确认弹窗；拒绝后发婉拒消息
 //   T5b 贴贴同意链路：固定抽到贴贴卡 → 同意 → 无半框、TA 回应一句贴贴的话（主动爱心）
 //       #1422：回应句的判据从「关键词猜」（蹭到/贴/握住/充电）改成「等于库内『贴贴·回应』组里的某一句」。
@@ -167,18 +167,18 @@ try {
   ok('删除一条后 mine=2', info && info.mine === 2, info);
 
   console.log('\n== T4 抽取门控 ==');
-  const gate = await evalJs("(function(){\n  function tryN(n, c){ var ks={}; for(var i=0;i<n;i++){ var q=window.taInviteDraw(c); if(!q) return null; ks[q.kind]=(ks[q.kind]||0)+1; } return ks; }\n  return {\n    rpsOnly: tryN(20, { 'ai-rps-en':1, 'ai-rps-prob':100, 'ai-game-en':0 }),\n    gameOnly: tryN(60, { 'ai-rps-en':0, 'ai-game-en':1, 'ai-game-prob':100 }),\n    cuddleOnly: tryN(25, { 'ai-rps-en':0, 'ai-game-en':0, 'ai-cuddle-en':1, 'ai-cuddle-prob':100 }),\n    none: window.taInviteDraw({ 'ai-rps-en':0, 'ai-game-en':0, 'ai-cuddle-en':0 })\n  };\n})()");
-  ok('rps 门 100% 时只出猜拳', gate && gate.rpsOnly && Object.keys(gate.rpsOnly).length === 1 && gate.rpsOnly.rps === 20, gate && gate.rpsOnly);
+  const gate = await evalJs("(function(){\n  function tryN(n, c){ var ks={}; for(var i=0;i<n;i++){ var q=window.taInviteDraw(c); if(!q) return null; ks[q.kind]=(ks[q.kind]||0)+1; } return ks; }\n  return {\n    gameOnly: tryN(140, { 'ai-game-en':1, 'ai-game-prob':100 }),\n    cuddleOnly: tryN(25, { 'ai-game-en':0, 'ai-cuddle-en':1, 'ai-cuddle-prob':100 }),\n    none: window.taInviteDraw({ 'ai-game-en':0, 'ai-cuddle-en':0 })\n  };\n})()");
   const gk = gate && gate.gameOnly ? Object.keys(gate.gameOnly) : [];
-  ok('仅游戏门开时只出六款游戏（含 Pong/贪吃蛇之外的款）',
-    gate && gate.gameOnly && !gate.gameOnly.rps && !gate.gameOnly.cuddle &&
-    gk.every(function (k) { return ['pong', 'snake', 'gomoku', 'linkup', 'match3', 'auction'].indexOf(k) >= 0; }) &&
-    gk.reduce(function (s, k) { return s + gate.gameOnly[k]; }, 0) === 60 &&
-    gk.some(function (k) { return ['gomoku', 'linkup', 'match3', 'auction'].indexOf(k) >= 0; }),
+  ok('仅游戏门开时只出七款游戏（含猜拳与 Pong/贪吃蛇之外的款）',
+    gate && gate.gameOnly && !gate.gameOnly.cuddle &&
+    gk.every(function (k) { return ['rps', 'pong', 'snake', 'gomoku', 'linkup', 'match3', 'auction'].indexOf(k) >= 0; }) &&
+    gk.reduce(function (s, k) { return s + gate.gameOnly[k]; }, 0) === 140 &&
+    gate.gameOnly.rps > 0 &&
+    gk.some(function (k) { return ['pong', 'snake', 'gomoku', 'linkup', 'match3', 'auction'].indexOf(k) >= 0; }),
     gate && gate.gameOnly);
   ok('仅贴贴门开时只出贴贴', gate && gate.cuddleOnly && !gate.cuddleOnly.rps && !gate.cuddleOnly.pong && !gate.cuddleOnly.snake && gate.cuddleOnly.cuddle === 25, gate && gate.cuddleOnly);
-  ok('三开关关闭返回 null', gate && gate.none === null, gate && gate.none);
-  const gd = await evalJs("(function(){ var d=JSON.parse(window.activeStore().get('ta-invite')); d.settings.useDefault=false; window.activeStore().set('ta-invite', JSON.stringify(d)); var out=[]; for(var i=0;i<15;i++){ var q=window.taInviteDraw({ 'ai-rps-en':1,'ai-rps-prob':100,'ai-game-en':1,'ai-game-prob':100 }); if(q) out.push(q.isPreset!==true); } d.settings.useDefault=true; window.activeStore().set('ta-invite', JSON.stringify(d)); return out.length>0 && out.every(function(x){return x===true;}); })()");
+  ok('游戏/贴贴两门关闭返回 null', gate && gate.none === null, gate && gate.none);
+  const gd = await evalJs("(function(){ var d=JSON.parse(window.activeStore().get('ta-invite')); d.settings.useDefault=false; window.activeStore().set('ta-invite', JSON.stringify(d)); var out=[]; for(var i=0;i<15;i++){ var q=window.taInviteDraw({ 'ai-game-en':1,'ai-game-prob':100 }); if(q) out.push(q.isPreset!==true); } d.settings.useDefault=true; window.activeStore().set('ta-invite', JSON.stringify(d)); return out.length>0 && out.every(function(x){return x===true;}); })()");
   ok('useDefault 关闭后自动链路只抽自定义', gd === true, gd);
 
   console.log('\n== T5 手动触发链路 ==');

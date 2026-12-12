@@ -3,7 +3,7 @@
 // 预设邀请卡入库（猜拳/Pong/贪吃蛇/贴贴 四类，逐条开关、不可删、「使用系统预设」总开关），
 // 支持自定义新增、分组管理、批量导入、跨分类搜索、字卡库双入口、IndexedDB 权威恢复。
 // 触发链路不变：tryAutoSend → tryActiveInvite（chat.js）按 联系人回复设置→其他的
-// ai-rps-en/prob、ai-game-en/prob 判定后从本库抽一张；本文件只负责题库存储与抽取。
+// ai-game-en/prob（2026-12-12 起含猜拳）判定后从本库抽一张；本文件只负责题库存储与抽取。
 // 手动触发入口：聊天「更多功能 → TA的提问 → 邀请 / 贴贴」（triggerTaInviteNow / triggerTaCuddleNow
 // 定义在 chat.js，因为发送/弹确认/开半框依赖聊天页内部函数）；本库提供 taInvitePickAny（全类型）
 // 与 taInvitePickKind（按类型，v8.29 #1003 起供「贴贴」那枚用）供其抽卡。
@@ -42,10 +42,10 @@
   const CATS_TI = [['rps', '猜拳邀请'], ['pong', 'Pong 邀请'], ['snake', '贪吃蛇邀请'], ['cuddle', '贴贴邀请']];
   const KIND_OF = {};
   CATS_TI.forEach(([k]) => { KIND_OF[k] = k; });
-  // 2026-12-12：字卡库只预置了 Pong/贪吃蛇，而「主动邀请玩游戏」按设置说明是六款随机，
-  // 旧抽取只查 ['pong','snake']，另外四款永远出不来（用户报障）。库里没有对应条目的款
-  // 就地从这些内置话术抽；库里有条目的款仍按库抽，尊重逐条开关/自定义。
-  const GAME_KINDS = ['pong', 'snake', 'gomoku', 'linkup', 'match3', 'auction'];
+  // 2026-12-12：猜拳并入游戏门（用户要求「猜拳也是游戏，不要分开」）——游戏门在
+  // 猜拳/Pong/贪吃蛇/五子棋/连连看/消消乐/拍卖会七款里随机；字卡库只预置了
+  // 猜拳/Pong/贪吃蛇，其余四款没有条目的就地从内置话术抽，库里有条目的仍按库抽。
+  const GAME_KINDS = ['rps', 'pong', 'snake', 'gomoku', 'linkup', 'match3', 'auction'];
   const GAME_EXTRA_LINES = {
     gomoku: ['想和你玩一局五子棋，来吗？', '下一盘五子棋？这次我可不让着你了', '棋盘摆好了，来跟我下五子棋'],
     linkup: ['来玩连连看嘛，一起清完整张棋盘', '连连看来一局？看谁先清完', '想和你玩连连看，来不来'],
@@ -205,14 +205,14 @@
     const lines = c1.lines;
     return { id: 'iv_auto_' + c1.kind, kind: c1.kind, text: lines[Math.floor(Math.random() * lines.length)] };
   }
-  // 自动链路抽取（chat.js tryActiveInvite 调用）：保持旧版权重语义——
-  // 先掷猜拳门（ai-rps-en/ai-rps-prob），命中且猜拳池有货则出猜拳；
-  // 否则掷游戏门（ai-game-en/ai-game-prob），从六款游戏里等概率抽一款
+  // 自动链路抽取（chat.js tryActiveInvite 调用）：
+  // 先掷游戏门（ai-game-en/ai-game-prob）——2026-12-12 起猜拳并入游戏门，
+  // 在猜拳/Pong/贪吃蛇/五子棋/连连看/消消乐/拍卖会七款里等概率抽一款
   //（库里有条目的按库抽，其余四款用内置兜底话术，见 GAME_EXTRA_LINES）；
-  // 最后掷贴贴门（ai-cuddle-en/ai-cuddle-prob），从贴贴池抽（默认开 5%，与另两门独立）。
+  // 最后掷贴贴门（ai-cuddle-en/ai-cuddle-prob），从贴贴池抽（默认开 5%，与游戏门独立）。
   // c 为联系人回复设置对象（cfg()），缺字段回退默认值（与 reply-settings 默认一致）。
   function gn(c, k, def) { try { const v = c ? c[k] : undefined; return (typeof v === 'number' && !isNaN(v)) ? v : def; } catch (e) { return def; } }
-  // #518：hit 出口统一套「系统预设字卡总档」缩放（本文件 hit 仅用于猜拳/游戏/贴贴三道邀请门）
+  // #518：hit 出口统一套「系统预设字卡总档」缩放（本文件 hit 仅用于游戏/贴贴两道邀请门）
   // #1153：再套一层「互动卡频率」档（用户直派「联系人在聊天里发送互动卡片的频率需要可以调整 /
   //   原来的频率也保留」——邀请三类与提问卡同属「聊天里 TA 主动发的卡」，一起随档缩放）。
   //   倍数与档位表在 src/js/ta-ask.js（icProb/IC_MODES，键 reply-ic-freq 随联系人桌面隔离）；
@@ -221,16 +221,12 @@
     const eff = window.dcpEff ? window.dcpEff(p) : p;
     return Math.random() * 100 < (window.icProb ? window.icProb(eff) : eff);
   }
-  // opts.skip：调用方要求本轮跳过的邀请门（当前只有猜拳/游戏/读书会给进行中的回复让路，
-  // 见 chat.js inviteShouldYieldToReply）。贴贴不在 skip 的适用范围，传了也不生效。
+  // opts.skip：调用方要求本轮跳过的邀请门（当前只有游戏（含猜拳）/读书会给进行中的回复让路，
+  // 见 chat.js inviteShouldYieldToReply）。贴贴/听歌不在 skip 的适用范围，传了也不生效。
   window.taInviteDraw = function (c, opts) {
     try {
       const skip = (opts && Array.isArray(opts.skip)) ? opts.skip : [];
       const d = tiLoad();
-      if (skip.indexOf('rps') < 0 && gn(c, 'ai-rps-en', 1) === 1 && hit(gn(c, 'ai-rps-prob', 8))) {
-        const q = drawFrom(enabledPool(d, ['rps']));
-        if (q) return q;
-      }
       if (skip.indexOf('game') < 0 && gn(c, 'ai-game-en', 1) === 1 && hit(gn(c, 'ai-game-prob', 5))) {
         const q = pickGameInvite(d);
         if (q) return q;

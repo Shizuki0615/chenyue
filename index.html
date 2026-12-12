@@ -12831,7 +12831,7 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
            （名称+版号 / 部署时间+实时秒 / 版本检测行）收成一行；检测行随 ver-check.js 退役删除。
            data-build-ts / data-version 两属性保留：device.js 诊断、bg-keep 自检、pwa.js 旧包检测
            仍只读属性（诊断版本号走 data-version 兜底，device.js 两处缓存原生支持）。 -->
-      <div class="splash-ver" id="splash-ver" data-build-ts="1797086205315" data-version="v8.88.7">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1797087009493" data-version="v8.88.8">
         <span class="sv-app">Shizuki 字卡传讯 已完结停更</span>
       </div>
       <!-- v3.5.120：数据（IndexedDB 回填）加载完成前不显示「点击进入」按钮，
@@ -13654,7 +13654,7 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
     </button>
     <div class="set-group glass">
       <div class="gs-row"><span>使用系统预设话术</span><label class="toggle"><input type="checkbox" id="ti-default" checked><span class="tk"></span></label></div>
-      <div class="gs-sub" style="padding:0 14px 14px">他主动邀请的开关/概率在「回复设置 → 其他」（猜拳 / 玩游戏 / 贴贴）按联系人独立设置；同意猜拳/Pong/贪吃蛇会打开对应半框，同意贴贴则他会回应一句贴贴的话；拒绝都回一句婉拒。题库随当前桌面的联系人保存</div>
+      <div class="gs-sub" style="padding:0 14px 14px">他主动邀请的开关/概率在「回复设置 → 其他」（玩游戏（含猜拳） / 贴贴）按联系人独立设置；同意猜拳/Pong/贪吃蛇会打开对应半框，同意贴贴则他会回应一句贴贴的话；拒绝都回一句婉拒。题库随当前桌面的联系人保存</div>
     </div>
     <div class="card-tabs" id="ti-tabs" style="padding:6px 12px 8px">
       <button class="cc-tab sel" data-tab="sys">系统预设</button>
@@ -14445,7 +14445,7 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
         <div class="set-row" id="row-changelog">
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 12c0-5.5 3.5-10 10-10 3.7 0 7 2 8.8 5M22 12c0 5.5-3.5 10-10 10-3.7 0-7-2-8.8-5"/></svg></div>
           <div class="txt">版本与更新<span class="sub">当前版本 · 一键更新到最新（更新摘要见开屏公告）</span></div>
-          <div class="val" id="about-ver-val">v8.88.7</div>
+          <div class="val" id="about-ver-val">v8.88.8</div>
           <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
         </div>
         <!-- #606 开源与致谢：开源/私有部署说明 + 灵感来源与致谢（内容与功能介绍页同源，做成独立入口） -->
@@ -14564,7 +14564,7 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
         </div>
       </div>
       </div><!-- /them-sec about -->
-      <div class="ver">辰光玥影 v8.88.7</div>
+      <div class="ver">辰光玥影 v8.88.8</div>
     </div>
 
     <!-- 查看存储（独立页面，v3.26.x） -->
@@ -14995,7 +14995,7 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
             <div class="lic-hero-top">
               <div class="lic-title">Shizuki 字卡传讯</div>
               <span class="lic-badge">原版</span>
-              <span class="lic-ver">v8.88.7</span>
+              <span class="lic-ver">v8.88.8</span>
             </div>
             <div class="lic-p">原创极简风情侣字卡传讯，不是小手机：黑白灰简约设计，数据全部保存在本地、无需联网；所有内容均为代码触发、按概率运行，联系方可主动发送聊天消息。代码从零编写并完全开源——本作即原版。</div>
             <!-- v3.26.x #648：原版口径澄清——唯一原版使用网站＋其他版本均为开放二传二改产生的二传/二改版 -->
@@ -15913,8 +15913,7 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
             <div class="gs-row"><span>他的好奇</span><div class="stepper" id="dcp-tcu-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="dcp-tcu-prob-val" readonly><button class="stp-max">+</button></div></div>
             <div class="gs-row"><span>他的调侃</span><div class="stepper" id="dcp-tr-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="dcp-tr-prob-val" readonly><button class="stp-max">+</button></div></div>
             <div class="gs-row"><span>他的查岗</span><div class="stepper" id="dcp-ckq-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="dcp-ckq-prob-val" readonly><button class="stp-max">+</button></div></div>
-            <div class="gs-row"><span>他的邀请 · 猜拳</span><div class="stepper" id="dcp-ai-rps-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="dcp-ai-rps-prob-val" readonly><button class="stp-max">+</button></div></div>
-            <div class="gs-row"><span>他的邀请 · 游戏</span><div class="stepper" id="dcp-ai-game-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="dcp-ai-game-prob-val" readonly><button class="stp-max">+</button></div></div>
+            <div class="gs-row"><span>他的邀请 · 游戏（含猜拳）</span><div class="stepper" id="dcp-ai-game-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="dcp-ai-game-prob-val" readonly><button class="stp-max">+</button></div></div>
             <div class="gs-row"><span>他的邀请 · 贴贴</span><div class="stepper" id="dcp-ai-cuddle-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="dcp-ai-cuddle-prob-val" readonly><button class="stp-max">+</button></div></div>
             <div class="gs-sub">以上分类档行的键与各功能页/其他设置页是同一份（如「他的查岗」= 回复设置→查岗 的「查岗概率」、情绪卡 = 字卡库→聊天情绪字卡 页那三行），改哪边都生效。他的询问/小问题/好奇/调侃四类是「在自身触发概率之上再乘总档」，各自的题库与弹窗等详细设置在 字卡库→系统预设字卡 对应页。</div>
             <div class="gs-row"><span>桌面今日情话 · 系统预设（开关型）</span><label class="toggle"><input type="checkbox" id="dcp-tg-quote"><span class="tk"></span></label></div>
@@ -16181,22 +16180,21 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
           <div class="set-group glass">
             <!-- 2026-10-28：主动邀请总闸——100＝不打折；只作用于邀请系列，不影响普通主动消息/分享字卡 -->
             <div class="gs-row"><span>主动邀请总概率</span><div class="stepper" data-k="ai-invite-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="ai-invite-prob-val" readonly><button class="stp-max">+</button></div></div>
-            <div class="gs-row"><span>主动邀请猜拳</span><label class="toggle"><input type="checkbox" id="ai-rps-en"><span class="tk"></span></label></div>
-            <div class="gs-row"><span>猜拳邀请概率</span><div class="stepper" data-k="ai-rps-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="ai-rps-prob-val" readonly><button class="stp-max">+</button></div></div>
-            <div class="gs-row"><span>主动邀请玩游戏</span><label class="toggle"><input type="checkbox" id="ai-game-en"><span class="tk"></span></label></div>
+            <!-- 2026-12-12：猜拳并入「玩游戏」——不再单开猜拳开关/概率，猜拳只是游戏池里的一款 -->
+            <div class="gs-row"><span>主动邀请玩游戏（含猜拳）</span><label class="toggle"><input type="checkbox" id="ai-game-en"><span class="tk"></span></label></div>
             <div class="gs-row"><span>游戏邀请概率</span><div class="stepper" data-k="ai-game-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="ai-game-prob-val" readonly><button class="stp-max">+</button></div></div>
             <div class="gs-row"><span>主动邀请贴贴</span><label class="toggle"><input type="checkbox" id="ai-cuddle-en"><span class="tk"></span></label></div>
             <div class="gs-row"><span>贴贴邀请概率</span><div class="stepper" data-k="ai-cuddle-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="ai-cuddle-prob-val" readonly><button class="stp-max">+</button></div></div>
             <!-- v3.15.x：他主动分享你自建的字卡——从字卡库（含公用）抽一张纯文本卡当他的话发出来 -->
             <div class="gs-row"><span>主动分享你的字卡</span><label class="toggle"><input type="checkbox" id="ai-cc-en"><span class="tk"></span></label></div>
             <div class="gs-row"><span>分享字卡概率</span><div class="stepper" data-k="ai-cc-prob" data-min="0" data-max="100" data-step="1"><button class="stp-min">−</button><input class="stp-val" id="ai-cc-prob-val" readonly><button class="stp-max">+</button></div></div>
-            <!-- 2026-10-28：他主动邀你一起听歌 / 一起读书——与猜拳/游戏/贴贴并列的独立门 -->
+            <!-- 2026-10-28：他主动邀你一起听歌 / 一起读书——与游戏（含猜拳）/贴贴并列的独立门 -->
             <div class="gs-row"><span>主动邀请听歌</span><label class="toggle"><input type="checkbox" id="ai-music-en"><span class="tk"></span></label></div>
             <div class="gs-row"><span>听歌邀请概率</span><div class="stepper" data-k="ai-music-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="ai-music-prob-val" readonly><button class="stp-max">+</button></div></div>
             <div class="gs-row"><span>主动邀请读书</span><label class="toggle"><input type="checkbox" id="ai-reading-en"><span class="tk"></span></label></div>
             <div class="gs-row"><span>读书邀请概率</span><div class="stepper" data-k="ai-reading-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="ai-reading-prob-val" readonly><button class="stp-max">+</button></div></div>
           </div>
-          <div class="gs-sub" style="padding:0 14px 14px">他主动找你的消息会按概率变成猜拳/游戏/贴贴/听歌/读书邀请（游戏在 Pong、贪吃蛇等六款中随机；贴贴同意后他会回应一句；听歌会弹出他的听歌邀请面板，读书同意后打开书架），自动打开对应半框或回应，不想玩直接关掉即可；仅在你在聊天页时触发，需开启「主动发送」。顶部「主动邀请总概率」是这五类共用的总闸，100 = 不打折。邀请话术可在 字卡库 →「他的邀请」里逐句开关或自定义添加；「分享你的字卡」从你在 字卡库 自建的纯文本卡（含公用）里随机抽一张当他的悄悄话，冷却 90 分钟。想立刻要一次：聊天 →「更多功能 → 他的提问 → 邀请（猜拳等随机一种）/ 贴贴（一定是贴贴）」</div>
+          <div class="gs-sub" style="padding:0 14px 14px">他主动找你的消息会按概率变成游戏/贴贴/听歌/读书邀请（游戏在猜拳、Pong、贪吃蛇等七款中随机；贴贴同意后他会回应一句；听歌会弹出他的听歌邀请面板，读书同意后打开书架），自动打开对应半框或回应，不想玩直接关掉即可；仅在你在聊天页时触发，需开启「主动发送」。顶部「主动邀请总概率」是这四类共用的总闸，100 = 不打折。邀请话术可在 字卡库 →「他的邀请」里逐句开关或自定义添加；「分享你的字卡」从你在 字卡库 自建的纯文本卡（含公用）里随机抽一张当他的悄悄话，冷却 90 分钟。想立刻要一次：聊天 →「更多功能 → 他的提问 → 邀请（猜拳等随机一种）/ 贴贴（一定是贴贴）」</div>
           <!-- 2026-10-28：我发出的邀请——TA 的接受/拒绝概率可调（字卡与快捷听歌/读书共用；音乐页邀请不受影响） -->
           <div class="gs-title" style="margin-top:10px">我发出的邀请</div>
           <div class="set-group glass">
@@ -19397,7 +19395,7 @@ html.desk-grid-v2 .page-slide.dgr-page > .desk-countdown-widget[data-dgr-w="2"] 
             <span class="mi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.4 5.7.3-4.4 3.6 1.5 5.5-4.6-3.3-4.6 3.3 1.5-5.5-4.4-3.6 5.7-.3z"/></svg></span>
             <span>调侃</span>
           </button>
-          <button class="more-item" id="more-invite-now" title="让他现在邀请一次（猜拳/Pong/贪吃蛇/贴贴，话术来自字卡库「他的邀请」）">
+          <button class="more-item" id="more-invite-now" title="让他现在邀请一次（猜拳/Pong/贪吃蛇/五子棋/连连看/消消乐/拍卖会/贴贴，话术来自字卡库「他的邀请」）">
             <span class="mi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v3M5.5 12h3"/><path d="M15.5 11h.01M18.5 13h.01"/></svg></span>
             <span>邀请</span>
           </button>
@@ -24806,92 +24804,92 @@ else window.addEventListener('load', boot);
 if (window.__mochiLoaded) window.__mochiLoaded.push("pwa.js");
 } catch (__e) { if (window.__mochiErrLoaded) window.__mochiErrLoaded.push("pwa.js"); try { console.error("[JS] pwa.js", __e && __e.message || __e); } catch (x) {} if (window.__jsErrors) window.__jsErrors.push("[pwa.js] " + String(__e && __e.message || __e)); } })();
 window.__mochiBootRetry = function () { try { location.reload(); } catch (e) {} };(function () { function selfContained() { try { return location.protocol === "file:" || !document.querySelector("script[src]"); } catch (e0) { return false; } } function bar() {  if (selfContained()) return;  if (document.getElementById("boot-retry-bar")) return;  var off = 0; try { off = sessionStorage.getItem("mochi-boot-bar-off") === "1" ? 1 : 0; } catch (e6) {}  if (off) return;  var b = document.createElement("div");  b.className = "ver-update-bar"; b.id = "boot-retry-bar"; b.style.cursor = "pointer";  b.style.flexWrap = "wrap"; b.style.rowGap = "6px";  b.innerHTML = "<span class=\"vub-txt\">网络不佳·部分功能没加载完</span><b class=\"vub-act\">点此重试</b><b class=\"vub-act\" id=\"boot-retry-off\">知道了</b>";  b.addEventListener("click", function () { window.__mochiBootRetry(); });  var x = b.querySelector("#boot-retry-off");  if (x) x.addEventListener("click", function (ev) { ev.stopPropagation(); try { sessionStorage.setItem("mochi-boot-bar-off", "1"); } catch (e7) {} if (b.parentNode) b.parentNode.removeChild(b); });  (document.body || document.documentElement).appendChild(b); } function missing() { var e = window.__mochiJsFiles || [], g = window.__mochiLoaded || []; return Math.max(0, e.length - g.length - (window.__mochiErrLoaded || []).length); } function heal() {  try {   if (window.__mochiDataReady && missing() === 0) return;   if (selfContained()) return;   if (!navigator.onLine || missing() === 0) return;   var now = Date.now(), last = 0;   try { last = Number(sessionStorage.getItem("mochi-boot-heal")) || 0; } catch (e2) {}   if (now - last < 7200000) return;   try { sessionStorage.setItem("mochi-boot-heal", String(now)); } catch (e3) {}   setTimeout(function () { try { location.replace(location.href); } catch (e4) {} }, 400);  } catch (e) {} } function sweep() { var ex = (window.__mochiJsFiles || []).length, ok = !!window.__mochiDataReady && ex - (window.__mochiLoaded || []).length - (window.__mochiErrLoaded || []).length <= 0; var b = ok && document.getElementById("boot-retry-bar"); if (b && b.parentNode) b.parentNode.removeChild(b); return ok; } function check(auto) { var ok = sweep(); if (!ok) bar(); if (auto && typeof heal === "function") heal(); } try { document.addEventListener("mochi-restore-done", function () { setTimeout(sweep, 50); }); } catch (e5) {} if (document.readyState === "complete") { setTimeout(function(){check(false);}, 3000); setTimeout(function(){check(true);}, 8000); } else window.addEventListener("load", function () { setTimeout(function(){check(false);}, 3000); setTimeout(function(){check(true);}, 8000); });})();</script>
-<script defer src="js/idb.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('idb.js')"></script>
-<script defer src="js/contacts.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('contacts.js')"></script>
-<script defer src="js/applock.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('applock.js')"></script>
-<script defer src="js/card-lock.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('card-lock.js')"></script>
-<script defer src="js/dcp-master.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('dcp-master.js')"></script>
-<script defer src="js/media-pool.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('media-pool.js')"></script>
-<script defer src="js/storage-slim.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('storage-slim.js')"></script>
-<script defer src="js/perf-check.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('perf-check.js')"></script>
-<script defer src="js/energy-check.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('energy-check.js')"></script>
-<script defer src="js/flash-check.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('flash-check.js')"></script>
-<script defer src="js/img-compress.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('img-compress.js')"></script>
-<script defer src="js/img-ingest.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('img-ingest.js')"></script>
-<script defer src="js/clock.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('clock.js')"></script>
-<script defer src="js/tabs.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('tabs.js')"></script>
-<script defer src="js/desktop-slider.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('desktop-slider.js')"></script>
-<script defer src="js/preset-edit.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('preset-edit.js')"></script>
-<script defer src="js/quote-cards.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('quote-cards.js')"></script>
-<script defer src="js/personalize.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('personalize.js')"></script>
-<script defer src="js/chat.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('chat.js')"></script>
-<script defer src="js/group-chat.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('group-chat.js')"></script>
-<script defer src="js/chatcard.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('chatcard.js')"></script>
-<script defer src="js/chat-settings.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('chat-settings.js')"></script>
-<script defer src="js/reply-settings.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('reply-settings.js')"></script>
-<script defer src="js/fav-settings.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('fav-settings.js')"></script>
-<script defer src="js/default-cards-data.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('default-cards-data.js')"></script>
-<script defer src="js/dict-ext-data.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('dict-ext-data.js')"></script>
-<script defer src="js/default-cards.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('default-cards.js')"></script>
-<script defer src="js/quote-spell.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('quote-spell.js')"></script>
-<script defer src="js/dream-free.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('dream-free.js')"></script>
-<script defer src="js/mood-followup-data.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('mood-followup-data.js')"></script>
-<script defer src="js/mood-reply-cards.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('mood-reply-cards.js')"></script>
-<script defer src="js/ta-mood-data.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-mood-data.js')"></script>
-<script defer src="js/ta-mood.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-mood.js')"></script>
-<script defer src="js/ta-status-data.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-status-data.js')"></script>
-<script defer src="js/music-player.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('music-player.js')"></script>
-<script defer src="js/calendar.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('calendar.js')"></script>
-<script defer src="js/divination.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('divination.js')"></script>
-<script defer src="js/avatar-lib.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('avatar-lib.js')"></script>
-<script defer src="js/ta-ask.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-ask.js')"></script>
-<script defer src="js/ck-question.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ck-question.js')"></script>
-<script defer src="js/incoming-requests.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('incoming-requests.js')"></script>
-<script defer src="js/ta-invite.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-invite.js')"></script>
-<script defer src="js/bg-keep.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('bg-keep.js')"></script>
-<script defer src="js/records.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('records.js')"></script>
-<script defer src="js/call.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('call.js')"></script>
-<script defer src="js/mail.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('mail.js')"></script>
-<script defer src="js/feed.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('feed.js')"></script>
-<script defer src="js/loc-lib.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('loc-lib.js')"></script>
-<script defer src="js/p2-features.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('p2-features.js')"></script>
-<script defer src="js/gift-shop.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('gift-shop.js')"></script>
-<script defer src="js/memo-app.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('memo-app.js')"></script>
-<script defer src="js/memo-arc.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('memo-arc.js')"></script>
-<script defer src="js/my-arc.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('my-arc.js')"></script>
-<script defer src="js/period.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('period.js')"></script>
-<script defer src="js/accounting.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('accounting.js')"></script>
-<script defer src="js/room.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('room.js')"></script>
-<script defer src="js/drift-bottle.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('drift-bottle.js')"></script>
-<script defer src="js/decision.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('decision.js')"></script>
-<script defer src="js/group-decision.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('group-decision.js')"></script>
-<script defer src="js/pong.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('pong.js')"></script>
-<script defer src="js/snake-game.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('snake-game.js')"></script>
-<script defer src="js/breakout.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('breakout.js')"></script>
-<script defer src="js/connect-four.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('connect-four.js')"></script>
-<script defer src="js/coop-mine.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('coop-mine.js')"></script>
-<script defer src="js/fishing.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('fishing.js')"></script>
-<script defer src="js/memory-game.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('memory-game.js')"></script>
-<script defer src="js/gomoku.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('gomoku.js')"></script>
-<script defer src="js/linkup.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('linkup.js')"></script>
-<script defer src="js/match3.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('match3.js')"></script>
-<script defer src="js/auction.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('auction.js')"></script>
-<script defer src="js/arcade.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('arcade.js')"></script>
-<script defer src="js/mood-diary.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('mood-diary.js')"></script>
-<script defer src="js/reading.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('reading.js')"></script>
-<script defer src="js/sfx.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('sfx.js')"></script>
-<script defer src="js/fullscreen.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('fullscreen.js')"></script>
-<script defer src="js/data-backup.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('data-backup.js')"></script>
-<script defer src="js/feature-data.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('feature-data.js')"></script>
-<script defer src="js/cjian.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('cjian.js')"></script>
-<script defer src="js/ta-status.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-status.js')"></script>
-<script defer src="js/feature-hub.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('feature-hub.js')"></script>
-<script defer src="js/settings-help.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('settings-help.js')"></script>
-<script defer src="js/onboarding.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('onboarding.js')"></script>
-<script defer src="js/page-coach.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('page-coach.js')"></script>
-<script defer src="js/card-audit.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('card-audit.js')"></script>
-<script defer src="js/storage-guide.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('storage-guide.js')"></script>
-<script defer src="js/mobile-adapt.js?v=1797086205315" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('mobile-adapt.js')"></script>
+<script defer src="js/idb.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('idb.js')"></script>
+<script defer src="js/contacts.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('contacts.js')"></script>
+<script defer src="js/applock.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('applock.js')"></script>
+<script defer src="js/card-lock.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('card-lock.js')"></script>
+<script defer src="js/dcp-master.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('dcp-master.js')"></script>
+<script defer src="js/media-pool.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('media-pool.js')"></script>
+<script defer src="js/storage-slim.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('storage-slim.js')"></script>
+<script defer src="js/perf-check.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('perf-check.js')"></script>
+<script defer src="js/energy-check.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('energy-check.js')"></script>
+<script defer src="js/flash-check.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('flash-check.js')"></script>
+<script defer src="js/img-compress.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('img-compress.js')"></script>
+<script defer src="js/img-ingest.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('img-ingest.js')"></script>
+<script defer src="js/clock.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('clock.js')"></script>
+<script defer src="js/tabs.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('tabs.js')"></script>
+<script defer src="js/desktop-slider.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('desktop-slider.js')"></script>
+<script defer src="js/preset-edit.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('preset-edit.js')"></script>
+<script defer src="js/quote-cards.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('quote-cards.js')"></script>
+<script defer src="js/personalize.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('personalize.js')"></script>
+<script defer src="js/chat.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('chat.js')"></script>
+<script defer src="js/group-chat.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('group-chat.js')"></script>
+<script defer src="js/chatcard.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('chatcard.js')"></script>
+<script defer src="js/chat-settings.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('chat-settings.js')"></script>
+<script defer src="js/reply-settings.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('reply-settings.js')"></script>
+<script defer src="js/fav-settings.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('fav-settings.js')"></script>
+<script defer src="js/default-cards-data.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('default-cards-data.js')"></script>
+<script defer src="js/dict-ext-data.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('dict-ext-data.js')"></script>
+<script defer src="js/default-cards.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('default-cards.js')"></script>
+<script defer src="js/quote-spell.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('quote-spell.js')"></script>
+<script defer src="js/dream-free.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('dream-free.js')"></script>
+<script defer src="js/mood-followup-data.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('mood-followup-data.js')"></script>
+<script defer src="js/mood-reply-cards.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('mood-reply-cards.js')"></script>
+<script defer src="js/ta-mood-data.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-mood-data.js')"></script>
+<script defer src="js/ta-mood.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-mood.js')"></script>
+<script defer src="js/ta-status-data.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-status-data.js')"></script>
+<script defer src="js/music-player.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('music-player.js')"></script>
+<script defer src="js/calendar.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('calendar.js')"></script>
+<script defer src="js/divination.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('divination.js')"></script>
+<script defer src="js/avatar-lib.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('avatar-lib.js')"></script>
+<script defer src="js/ta-ask.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-ask.js')"></script>
+<script defer src="js/ck-question.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ck-question.js')"></script>
+<script defer src="js/incoming-requests.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('incoming-requests.js')"></script>
+<script defer src="js/ta-invite.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-invite.js')"></script>
+<script defer src="js/bg-keep.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('bg-keep.js')"></script>
+<script defer src="js/records.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('records.js')"></script>
+<script defer src="js/call.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('call.js')"></script>
+<script defer src="js/mail.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('mail.js')"></script>
+<script defer src="js/feed.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('feed.js')"></script>
+<script defer src="js/loc-lib.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('loc-lib.js')"></script>
+<script defer src="js/p2-features.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('p2-features.js')"></script>
+<script defer src="js/gift-shop.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('gift-shop.js')"></script>
+<script defer src="js/memo-app.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('memo-app.js')"></script>
+<script defer src="js/memo-arc.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('memo-arc.js')"></script>
+<script defer src="js/my-arc.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('my-arc.js')"></script>
+<script defer src="js/period.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('period.js')"></script>
+<script defer src="js/accounting.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('accounting.js')"></script>
+<script defer src="js/room.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('room.js')"></script>
+<script defer src="js/drift-bottle.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('drift-bottle.js')"></script>
+<script defer src="js/decision.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('decision.js')"></script>
+<script defer src="js/group-decision.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('group-decision.js')"></script>
+<script defer src="js/pong.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('pong.js')"></script>
+<script defer src="js/snake-game.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('snake-game.js')"></script>
+<script defer src="js/breakout.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('breakout.js')"></script>
+<script defer src="js/connect-four.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('connect-four.js')"></script>
+<script defer src="js/coop-mine.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('coop-mine.js')"></script>
+<script defer src="js/fishing.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('fishing.js')"></script>
+<script defer src="js/memory-game.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('memory-game.js')"></script>
+<script defer src="js/gomoku.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('gomoku.js')"></script>
+<script defer src="js/linkup.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('linkup.js')"></script>
+<script defer src="js/match3.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('match3.js')"></script>
+<script defer src="js/auction.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('auction.js')"></script>
+<script defer src="js/arcade.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('arcade.js')"></script>
+<script defer src="js/mood-diary.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('mood-diary.js')"></script>
+<script defer src="js/reading.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('reading.js')"></script>
+<script defer src="js/sfx.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('sfx.js')"></script>
+<script defer src="js/fullscreen.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('fullscreen.js')"></script>
+<script defer src="js/data-backup.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('data-backup.js')"></script>
+<script defer src="js/feature-data.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('feature-data.js')"></script>
+<script defer src="js/cjian.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('cjian.js')"></script>
+<script defer src="js/ta-status.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('ta-status.js')"></script>
+<script defer src="js/feature-hub.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('feature-hub.js')"></script>
+<script defer src="js/settings-help.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('settings-help.js')"></script>
+<script defer src="js/onboarding.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('onboarding.js')"></script>
+<script defer src="js/page-coach.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('page-coach.js')"></script>
+<script defer src="js/card-audit.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('card-audit.js')"></script>
+<script defer src="js/storage-guide.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('storage-guide.js')"></script>
+<script defer src="js/mobile-adapt.js?v=1797087009493" onerror="window.__mochiExtFail=(window.__mochiExtFail||[]).concat('mobile-adapt.js')"></script>
 <!-- PERF-PLAN 阶段 1：上一行是 ext 外置脚本 defer 注入锚，构建时被整体替换为 35 个外置 js 标签；本行说明必须连同注释符号一起整体留在注释内，勿删。#797 教训：说明若写在注释结尾之外＝变正文裸文本（全页面右侧白色乱码条），其中的标签样本会被浏览器当真开标签，吞掉其后全部尾部 DOM -->
 
   <!-- PWA 安装到桌面按钮（Chrome/Edge 触发 beforeinstallprompt 时显示） -->
@@ -24914,4 +24912,4 @@ window.__mochiBootRetry = function () { try { location.reload(); } catch (e) {} 
 </body>
 </html>
 
-<!-- __MOCHI_EOF__ mxkiq6ir -->
+<!-- __MOCHI_EOF__ mxkj7f11 -->

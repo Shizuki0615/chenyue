@@ -1,12 +1,12 @@
 // ===== 专项验证：回复设置「其他」tab + 联系人主动邀请（v3.9.x / v3.14.x 更新） =====
 // 链路：设置页「回复设置」有 6 个 tab（聊天/群聊/信箱/朋友圈/查岗/其他）→
-//       其他面板含 猜拳/游戏/贴贴 邀请开关+概率（默认开，8%/5%/5%，v3.14.x 加贴贴门）→
+//       其他面板含 游戏（含猜拳）/贴贴 邀请开关+概率（默认开，5%/5%，v3.14.x 加贴贴门）→
 //       replyCfg 默认值正确 → 开关关闭后落库并生效 → 聊天页可见时
 //       tryActiveInvite 按概率发邀请消息并弹窗让我同意/拒绝，同意才打开对应半框（猜拳 / Pong / 贪吃蛇）、
 //       拒绝则发一条拒绝消息；半框不再自动打开 →
-//       三类开关全关时不发邀请（走普通主动消息）→ 全程无 JS 异常。
-// 注：默认值断言曾写 15%/10%（v3.9.x 初版），实际 v3.9.x 后期已降至 8%/5%，
-//     本次随贴贴门一并修正；第 5 节猜拳同意链路修复依赖 chat.js window.openRpsPanel 导出（v3.14.x）。
+//       游戏/贴贴两门全关时不发邀请（走普通主动消息）→ 全程无 JS 异常。
+// 注：2026-12-12 猜拳并入游戏门（不再单开 ai-rps-en/prob）；同一次抽取仍可命中猜拳，
+//     第 5 节猜拳同意链路修复依赖 chat.js window.openRpsPanel 导出（v3.14.x）。
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFileSync, statSync } from 'node:fs';
@@ -146,24 +146,24 @@ const panelShown = await evalJs("(function(){var p=document.querySelector('#page
 check('点击其他 tab 后面板显示', panelShown === true);
 
 // ==================== 2. 其他面板控件与默认值 ====================
-const ctl = JSON.parse(await evalJs("(function(){var rows=[].slice.call(document.querySelectorAll('#page-reply-settings .gs-panel[data-rpanel=\"other\"] .stepper')).map(function(st){return {k:st.dataset.k,v:st.querySelector('input.stp-val')?st.querySelector('input.stp-val').value:null};});var rpsEn=document.getElementById('ai-rps-en');var gameEn=document.getElementById('ai-game-en');var title=[].slice.call(document.querySelectorAll('#page-reply-settings .gs-panel[data-rpanel=\"other\"] .gs-title')).map(function(t){return t.textContent;});return JSON.stringify({steppers:rows,rpsEn:rpsEn?rpsEn.checked:null,gameEn:gameEn?gameEn.checked:null,title:title});})()") || '{}');
+const ctl = JSON.parse(await evalJs("(function(){var rows=[].slice.call(document.querySelectorAll('#page-reply-settings .gs-panel[data-rpanel=\"other\"] .stepper')).map(function(st){return {k:st.dataset.k,v:st.querySelector('input.stp-val')?st.querySelector('input.stp-val').value:null};});var rpsEn=document.getElementById('ai-rps-en');var gameEn=document.getElementById('ai-game-en');var title=[].slice.call(document.querySelectorAll('#page-reply-settings .gs-panel[data-rpanel=\"other\"] .gs-title')).map(function(t){return t.textContent;});return JSON.stringify({steppers:rows,rpsEnGone:rpsEn===null,gameEn:gameEn?gameEn.checked:null,title:title});})()") || '{}');
 const vmap = {};
 (ctl.steppers || []).forEach(s => { vmap[s.k] = s.v; });
-check('其他面板含 3 个 stepper（猜拳/游戏/贴贴邀请概率）', vmap['ai-rps-prob'] !== undefined && vmap['ai-game-prob'] !== undefined && vmap['ai-cuddle-prob'] !== undefined, 'keys=' + Object.keys(vmap).join(','));
-check('默认值：ai-rps-prob=8 / ai-game-prob=5 / ai-cuddle-prob=5', vmap['ai-rps-prob'] === '8' && vmap['ai-game-prob'] === '5' && vmap['ai-cuddle-prob'] === '5', vmap['ai-rps-prob'] + '/' + vmap['ai-game-prob'] + '/' + vmap['ai-cuddle-prob']);
-check('默认值：猜拳/游戏邀请开关均开启', ctl.rpsEn === true && ctl.gameEn === true, 'rps=' + ctl.rpsEn + ' game=' + ctl.gameEn);
+check('其他面板含游戏/贴贴邀请概率（猜拳已并入游戏，不再单开）', vmap['ai-rps-prob'] === undefined && vmap['ai-game-prob'] !== undefined && vmap['ai-cuddle-prob'] !== undefined, 'keys=' + Object.keys(vmap).join(','));
+check('默认值：ai-game-prob=5 / ai-cuddle-prob=5', vmap['ai-game-prob'] === '5' && vmap['ai-cuddle-prob'] === '5', vmap['ai-game-prob'] + '/' + vmap['ai-cuddle-prob']);
+check('默认值：游戏（含猜拳）邀请开关开启，旧猜拳开关行已删除', ctl.rpsEnGone === true && ctl.gameEn === true, 'rpsGone=' + ctl.rpsEnGone + ' game=' + ctl.gameEn);
 // FIX（#165 脚本侧）：「其他」面板后来新增「联系人跨桌面查岗/打电话」分组（#150/#159 同期），
 // 标题数不再恒为 1——断言改为「存在主动邀请分组标题」，不再约束总数
 check('面板有「联系人主动邀请」分组标题', (ctl.title || []).some(t => t.indexOf('主动邀请') >= 0), JSON.stringify(ctl.title));
 
 // ==================== 3. replyCfg 默认值 ====================
 const cfg0 = {
-  rpsEn: await cfgVal('ai-rps-en'), rpsProb: await cfgVal('ai-rps-prob'),
+  rpsGone: (await cfgVal('ai-rps-en')) === undefined && (await cfgVal('ai-rps-prob')) === undefined,
   gameEn: await cfgVal('ai-game-en'), gameProb: await cfgVal('ai-game-prob'),
   cuddleEn: await cfgVal('ai-cuddle-en'), cuddleProb: await cfgVal('ai-cuddle-prob')
 };
-check('replyCfg 默认值：rps 1/8、game 1/5、cuddle 1/5',
-  cfg0.rpsEn === 1 && cfg0.rpsProb === 8 && cfg0.gameEn === 1 && cfg0.gameProb === 5 && cfg0.cuddleEn === 1 && cfg0.cuddleProb === 5, JSON.stringify(cfg0));
+check('replyCfg 默认值：猜拳键已并掉、game 1/5、cuddle 1/5',
+  cfg0.rpsGone === true && cfg0.gameEn === 1 && cfg0.gameProb === 5 && cfg0.cuddleEn === 1 && cfg0.cuddleProb === 5, JSON.stringify(cfg0));
 
 // ==================== 4. 开关关闭 → 落库生效 ====================
 await setCfg('ai-game-en', 0);
@@ -183,8 +183,8 @@ await enterChat();
 const chatShown = await evalJs("(function(){var p=document.getElementById('page-chat');return !!p&&!p.hidden;})()");
 check('聊天页可见（邀请需要聊天页可见才触发）', chatShown === true);
 
-// 确定性：固定随机 + 猜拳概率 100、游戏概率 0
-await setCfg('ai-rps-en', 1); await setCfg('ai-rps-prob', 100); await setCfg('ai-game-prob', 0);
+// 确定性：固定随机 + 游戏概率 100（猜拳已并入游戏门；随机 0 会抽到七款里的猜拳）
+await setCfg('ai-game-en', 1); await setCfg('ai-game-prob', 100); await setCfg('ai-cuddle-prob', 0);
 await freezeRandom();
 const rpsRet = await evalJs("(function(){return window.tryActiveInvite(window.replyCfg());})()");
 check('猜拳邀请触发（tryActiveInvite 返回 true）', rpsRet === true, String(rpsRet));
@@ -221,7 +221,9 @@ await evalJs("(function(){var b=document.getElementById('chat-rps-close');if(b)b
 await sleep(300);
 
 // ==================== 6. 聊天页触发：游戏邀请 → 点拒绝 ====================
-await setCfg('ai-rps-en', 0); await setCfg('ai-game-en', 1); await setCfg('ai-game-prob', 100);
+await setCfg('ai-game-en', 1); await setCfg('ai-game-prob', 100);
+// 随机 0.2 → 七款里第 1 款（Pong），验证非猜拳的游戏链路
+await evalJs("(function(){Math.random=function(){return 0.2;};return true;})()");
 const gameRet = await evalJs("(function(){return window.tryActiveInvite(window.replyCfg());})()");
 check('游戏邀请触发（tryActiveInvite 返回 true）', gameRet === true, String(gameRet));
 let gameMsg = '';
@@ -250,8 +252,11 @@ check('点「拒绝」+确定后发出一条拒绝消息（.msg-out +1）', outA
 check('点「拒绝」+确定后半框未打开', gamePanelClosed === true);
 
 // ==================== 7. 全部关闭 → 不触发邀请 ====================
-// v3.14.x：贴贴门独立（ai-cuddle-en），三类全关才算「邀请全关」
-await setCfg('ai-rps-en', 0); await setCfg('ai-game-en', 0); await setCfg('ai-cuddle-en', 0);
+// v3.14.x：贴贴门独立（ai-cuddle-en）；2026-12-12 猜拳并入游戏门。
+// 读书/听歌也是独立门，关邀请时一并关掉，避免 5% 概率在固定随机 0 下误命中。
+await setCfg('ai-game-en', 0); await setCfg('ai-cuddle-en', 0);
+await setCfg('ai-reading-en', 0); await setCfg('ai-music-en', 0);
+await evalJs("(function(){Math.random=function(){return 0;};return true;})()");
 const offRet = await evalJs("(function(){return window.tryActiveInvite(window.replyCfg());})()");
 check('猜拳/游戏/贴贴开关全关时不触发邀请（返回 false）', offRet === false, String(offRet));
 // 仅贴贴开时抽到的是贴贴卡（固定随机 0 → 100% 命中）

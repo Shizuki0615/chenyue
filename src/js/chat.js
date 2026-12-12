@@ -9795,8 +9795,8 @@ const _rl = presetReplyPick('读书·婉拒', READING_DECLINE); if (_rl) addOut(
 }, randInt(700, 1400));
 }
 window.sendTaInvite = sendTaInvite;
-// 2026-12-11：猜拳/游戏/读书邀请给「进行中的回复」让路——你刚发过消息（回复还排着/正在输入中）时，
-// 这三类不把这一轮主动消息变成邀请。贴贴/听歌/分享字卡不受影响（用户指定保留）。
+// 2026-12-11：游戏（含猜拳）/读书邀请给「进行中的回复」让路——你刚发过消息（回复还排着/正在输入中）时，
+// 这两类不把这一轮主动消息变成邀请。贴贴/听歌/分享字卡不受影响（用户指定保留）。
 // 旧写法 tryActiveInvite 命中就直接 return，用户看到的是「我给他发一大堆消息，他的回复却是一个猜拳邀请」；
 // 普通回复链与普通主动消息不受影响，手动「让 TA 邀请我」也不走这里。窗口取 2 分钟：最后一条消息之后都算在聊。
 const INVITE_REPLY_QUIET_MS = 120000;
@@ -9809,18 +9809,19 @@ return false;
 }
 function tryActiveInvite(c, opts) {
 if (!chatVisible()) return false;
-// 2026-10-28：五类主动邀请共用的总闸（100＝不打折）；未命中就走普通主动消息，不叠任何邀请门
+// 2026-10-28：四类主动邀请共用的总闸（100＝不打折）；未命中就走普通主动消息，不叠任何邀请门
 if (!hit(cfgn(c, 'ai-invite-prob', 100))) return false;
-// 2026-12-11：yieldReply＝本轮只让猜拳/游戏/读书让路，贴贴与听歌照旧
+// 2026-12-11：yieldReply＝本轮只让游戏（含猜拳）/读书让路，贴贴与听歌照旧
 const yieldReply = !!(opts && opts.yieldReply);
 const name = chatPartnerName();
 let inv = null;
 if (window.taInviteDraw) {
-inv = window.taInviteDraw(c, yieldReply ? { skip: ['rps', 'game'] } : null);
+inv = window.taInviteDraw(c, yieldReply ? { skip: ['game'] } : null);
 } else {
-if (!yieldReply && cfgn(c, 'ai-rps-en', 1) === 1 && hit(cfgn(c, 'ai-rps-prob', 8))) inv = { kind: 'rps', text: '想和你猜拳，来一局？' };
-else if (!yieldReply && cfgn(c, 'ai-game-en', 1) === 1 && hit(cfgn(c, 'ai-game-prob', 5))) { // #301：邀请池扩到六款（原 pong/snake 二选一）
+// 2026-12-12：猜拳并入游戏门——游戏门在七款里随机（原猜拳单门已删除）
+if (!yieldReply && cfgn(c, 'ai-game-en', 1) === 1 && hit(cfgn(c, 'ai-game-prob', 5))) {
 const GINV_POOL = [
+{ kind: 'rps', text: '想和你猜拳，来一局？' },
 { kind: 'pong', text: '想和你玩一局 Pong，来吗？' },
 { kind: 'snake', text: '想和你玩双人贪吃蛇，来吗？' },
 { kind: 'gomoku', text: '想和你玩一局五子棋，来吗？' },
@@ -9889,7 +9890,7 @@ if (!(prob > 0)) prob = 30;
 if (cfgn(c, 'dnd-en', 0) === 1) prob = 10;
 if (!hit(prob)) return;
 if (hit(cfgn(c, 'touch-prob', 5))) { performPoke(); return; }
-// 2026-12-11：猜拳/游戏/读书邀请给进行中的回复让路（贴贴/听歌/分享字卡照旧）——见 inviteShouldYieldToReply
+// 2026-12-11：游戏（含猜拳）/读书邀请给进行中的回复让路（贴贴/听歌/分享字卡照旧）——见 inviteShouldYieldToReply
 if (tryActiveInvite(c, { yieldReply: inviteShouldYieldToReply() })) return;
 if (window.ckQuestionTry && window.ckQuestionTry(c)) return;
 // v3.27.x：主动发送前先确保字卡池就绪——冷启动挂起大键时同步读池是空库，

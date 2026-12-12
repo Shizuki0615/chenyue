@@ -137,13 +137,13 @@ const DCP_ROWS = [
   ['dc-overall-chat', 30], ['qs-prob', 25], ['mc-prob-mood', 70], ['mc-prob-heart', 40], ['mc-prob-intent', 40],
   ['rcard-prob', 30], ['cf-prob', 20], ['tm-prob', 15],
   ['ta-ask-prob', 5], ['tc-prob', 5], ['tcu-prob', 5], ['tr-prob', 5],
-  ['ckq-prob', 2], ['ai-rps-prob', 8], ['ai-game-prob', 5], ['ai-cuddle-prob', 5]
+  ['ckq-prob', 2], ['ai-game-prob', 5], ['ai-cuddle-prob', 5]
 ];
 const DCF_KEYS = ['fish', 'eat', 'period', 'water', 'sync', 'reach', 'cjian', 'room', 'piggy', 'drift', 'interact', 'music', 'deskcheck', 'checkin', 'pomo', 'care', 'memo', 'ask'];
 
 check('A1 总档行走回复设置 data-k 体系 + DEFAULTS 缺省 100',
   tplSrc.includes('data-k="dcp-all"') && rsSrc.includes("'dcp-all': 100"));
-check('A2 16 个分类档行（id=dcp-<键>）与值 input 齐全',
+check('A2 15 个分类档行（id=dcp-<键>）与值 input 齐全',
   DCP_ROWS.every(([k]) => tplSrc.includes('id="dcp-' + k + '"') && tplSrc.includes('id="dcp-' + k + '-val"')));
 check('A3 开关型两行（情话/位置卡）+ 绑定既有键（不新开键）',
   tplSrc.includes('id="dcp-tg-quote"') && tplSrc.includes('id="dcp-tg-loc"') &&

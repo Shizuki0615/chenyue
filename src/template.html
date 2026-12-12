@@ -1341,7 +1341,7 @@
     </button>
     <div class="set-group glass">
       <div class="gs-row"><span>使用系统预设话术</span><label class="toggle"><input type="checkbox" id="ti-default" checked><span class="tk"></span></label></div>
-      <div class="gs-sub" style="padding:0 14px 14px">他主动邀请的开关/概率在「回复设置 → 其他」（猜拳 / 玩游戏 / 贴贴）按联系人独立设置；同意猜拳/Pong/贪吃蛇会打开对应半框，同意贴贴则他会回应一句贴贴的话；拒绝都回一句婉拒。题库随当前桌面的联系人保存</div>
+      <div class="gs-sub" style="padding:0 14px 14px">他主动邀请的开关/概率在「回复设置 → 其他」（玩游戏（含猜拳） / 贴贴）按联系人独立设置；同意猜拳/Pong/贪吃蛇会打开对应半框，同意贴贴则他会回应一句贴贴的话；拒绝都回一句婉拒。题库随当前桌面的联系人保存</div>
     </div>
     <div class="card-tabs" id="ti-tabs" style="padding:6px 12px 8px">
       <button class="cc-tab sel" data-tab="sys">系统预设</button>
@@ -3600,8 +3600,7 @@
             <div class="gs-row"><span>他的好奇</span><div class="stepper" id="dcp-tcu-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="dcp-tcu-prob-val" readonly><button class="stp-max">+</button></div></div>
             <div class="gs-row"><span>他的调侃</span><div class="stepper" id="dcp-tr-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="dcp-tr-prob-val" readonly><button class="stp-max">+</button></div></div>
             <div class="gs-row"><span>他的查岗</span><div class="stepper" id="dcp-ckq-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="dcp-ckq-prob-val" readonly><button class="stp-max">+</button></div></div>
-            <div class="gs-row"><span>他的邀请 · 猜拳</span><div class="stepper" id="dcp-ai-rps-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="dcp-ai-rps-prob-val" readonly><button class="stp-max">+</button></div></div>
-            <div class="gs-row"><span>他的邀请 · 游戏</span><div class="stepper" id="dcp-ai-game-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="dcp-ai-game-prob-val" readonly><button class="stp-max">+</button></div></div>
+            <div class="gs-row"><span>他的邀请 · 游戏（含猜拳）</span><div class="stepper" id="dcp-ai-game-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="dcp-ai-game-prob-val" readonly><button class="stp-max">+</button></div></div>
             <div class="gs-row"><span>他的邀请 · 贴贴</span><div class="stepper" id="dcp-ai-cuddle-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="dcp-ai-cuddle-prob-val" readonly><button class="stp-max">+</button></div></div>
             <div class="gs-sub">以上分类档行的键与各功能页/其他设置页是同一份（如「他的查岗」= 回复设置→查岗 的「查岗概率」、情绪卡 = 字卡库→聊天情绪字卡 页那三行），改哪边都生效。他的询问/小问题/好奇/调侃四类是「在自身触发概率之上再乘总档」，各自的题库与弹窗等详细设置在 字卡库→系统预设字卡 对应页。</div>
             <div class="gs-row"><span>桌面今日情话 · 系统预设（开关型）</span><label class="toggle"><input type="checkbox" id="dcp-tg-quote"><span class="tk"></span></label></div>
@@ -3868,22 +3867,21 @@
           <div class="set-group glass">
             <!-- 2026-10-28：主动邀请总闸——100＝不打折；只作用于邀请系列，不影响普通主动消息/分享字卡 -->
             <div class="gs-row"><span>主动邀请总概率</span><div class="stepper" data-k="ai-invite-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="ai-invite-prob-val" readonly><button class="stp-max">+</button></div></div>
-            <div class="gs-row"><span>主动邀请猜拳</span><label class="toggle"><input type="checkbox" id="ai-rps-en"><span class="tk"></span></label></div>
-            <div class="gs-row"><span>猜拳邀请概率</span><div class="stepper" data-k="ai-rps-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="ai-rps-prob-val" readonly><button class="stp-max">+</button></div></div>
-            <div class="gs-row"><span>主动邀请玩游戏</span><label class="toggle"><input type="checkbox" id="ai-game-en"><span class="tk"></span></label></div>
+            <!-- 2026-12-12：猜拳并入「玩游戏」——不再单开猜拳开关/概率，猜拳只是游戏池里的一款 -->
+            <div class="gs-row"><span>主动邀请玩游戏（含猜拳）</span><label class="toggle"><input type="checkbox" id="ai-game-en"><span class="tk"></span></label></div>
             <div class="gs-row"><span>游戏邀请概率</span><div class="stepper" data-k="ai-game-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="ai-game-prob-val" readonly><button class="stp-max">+</button></div></div>
             <div class="gs-row"><span>主动邀请贴贴</span><label class="toggle"><input type="checkbox" id="ai-cuddle-en"><span class="tk"></span></label></div>
             <div class="gs-row"><span>贴贴邀请概率</span><div class="stepper" data-k="ai-cuddle-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="ai-cuddle-prob-val" readonly><button class="stp-max">+</button></div></div>
             <!-- v3.15.x：他主动分享你自建的字卡——从字卡库（含公用）抽一张纯文本卡当他的话发出来 -->
             <div class="gs-row"><span>主动分享你的字卡</span><label class="toggle"><input type="checkbox" id="ai-cc-en"><span class="tk"></span></label></div>
             <div class="gs-row"><span>分享字卡概率</span><div class="stepper" data-k="ai-cc-prob" data-min="0" data-max="100" data-step="1"><button class="stp-min">−</button><input class="stp-val" id="ai-cc-prob-val" readonly><button class="stp-max">+</button></div></div>
-            <!-- 2026-10-28：他主动邀你一起听歌 / 一起读书——与猜拳/游戏/贴贴并列的独立门 -->
+            <!-- 2026-10-28：他主动邀你一起听歌 / 一起读书——与游戏（含猜拳）/贴贴并列的独立门 -->
             <div class="gs-row"><span>主动邀请听歌</span><label class="toggle"><input type="checkbox" id="ai-music-en"><span class="tk"></span></label></div>
             <div class="gs-row"><span>听歌邀请概率</span><div class="stepper" data-k="ai-music-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="ai-music-prob-val" readonly><button class="stp-max">+</button></div></div>
             <div class="gs-row"><span>主动邀请读书</span><label class="toggle"><input type="checkbox" id="ai-reading-en"><span class="tk"></span></label></div>
             <div class="gs-row"><span>读书邀请概率</span><div class="stepper" data-k="ai-reading-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="ai-reading-prob-val" readonly><button class="stp-max">+</button></div></div>
           </div>
-          <div class="gs-sub" style="padding:0 14px 14px">他主动找你的消息会按概率变成猜拳/游戏/贴贴/听歌/读书邀请（游戏在 Pong、贪吃蛇等六款中随机；贴贴同意后他会回应一句；听歌会弹出他的听歌邀请面板，读书同意后打开书架），自动打开对应半框或回应，不想玩直接关掉即可；仅在你在聊天页时触发，需开启「主动发送」。顶部「主动邀请总概率」是这五类共用的总闸，100 = 不打折。邀请话术可在 字卡库 →「他的邀请」里逐句开关或自定义添加；「分享你的字卡」从你在 字卡库 自建的纯文本卡（含公用）里随机抽一张当他的悄悄话，冷却 90 分钟。想立刻要一次：聊天 →「更多功能 → 他的提问 → 邀请（猜拳等随机一种）/ 贴贴（一定是贴贴）」</div>
+          <div class="gs-sub" style="padding:0 14px 14px">他主动找你的消息会按概率变成游戏/贴贴/听歌/读书邀请（游戏在猜拳、Pong、贪吃蛇等七款中随机；贴贴同意后他会回应一句；听歌会弹出他的听歌邀请面板，读书同意后打开书架），自动打开对应半框或回应，不想玩直接关掉即可；仅在你在聊天页时触发，需开启「主动发送」。顶部「主动邀请总概率」是这四类共用的总闸，100 = 不打折。邀请话术可在 字卡库 →「他的邀请」里逐句开关或自定义添加；「分享你的字卡」从你在 字卡库 自建的纯文本卡（含公用）里随机抽一张当他的悄悄话，冷却 90 分钟。想立刻要一次：聊天 →「更多功能 → 他的提问 → 邀请（猜拳等随机一种）/ 贴贴（一定是贴贴）」</div>
           <!-- 2026-10-28：我发出的邀请——TA 的接受/拒绝概率可调（字卡与快捷听歌/读书共用；音乐页邀请不受影响） -->
           <div class="gs-title" style="margin-top:10px">我发出的邀请</div>
           <div class="set-group glass">
@@ -7084,7 +7082,7 @@
             <span class="mi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.4 5.7.3-4.4 3.6 1.5 5.5-4.6-3.3-4.6 3.3 1.5-5.5-4.4-3.6 5.7-.3z"/></svg></span>
             <span>调侃</span>
           </button>
-          <button class="more-item" id="more-invite-now" title="让他现在邀请一次（猜拳/Pong/贪吃蛇/贴贴，话术来自字卡库「他的邀请」）">
+          <button class="more-item" id="more-invite-now" title="让他现在邀请一次（猜拳/Pong/贪吃蛇/五子棋/连连看/消消乐/拍卖会/贴贴，话术来自字卡库「他的邀请」）">
             <span class="mi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v3M5.5 12h3"/><path d="M15.5 11h.01M18.5 13h.01"/></svg></span>
             <span>邀请</span>
           </button>

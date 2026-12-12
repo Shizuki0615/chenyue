@@ -27,7 +27,7 @@ const DEFAULT_QUESTIONS = [
 const CATS_TI = [['rps', '猜拳邀请'], ['pong', 'Pong 邀请'], ['snake', '贪吃蛇邀请'], ['cuddle', '贴贴邀请']];
 const KIND_OF = {};
 CATS_TI.forEach(([k]) => { KIND_OF[k] = k; });
-const GAME_KINDS = ['pong', 'snake', 'gomoku', 'linkup', 'match3', 'auction'];
+const GAME_KINDS = ['rps', 'pong', 'snake', 'gomoku', 'linkup', 'match3', 'auction'];
 const GAME_EXTRA_LINES = {
 gomoku: ['想和你玩一局五子棋，来吗？', '下一盘五子棋？这次我可不让着你了', '棋盘摆好了，来跟我下五子棋'],
 linkup: ['来玩连连看嘛，一起清完整张棋盘', '连连看来一局？看谁先清完', '想和你玩连连看，来不来'],
@@ -173,10 +173,6 @@ window.taInviteDraw = function (c, opts) {
 try {
 const skip = (opts && Array.isArray(opts.skip)) ? opts.skip : [];
 const d = tiLoad();
-if (skip.indexOf('rps') < 0 && gn(c, 'ai-rps-en', 1) === 1 && hit(gn(c, 'ai-rps-prob', 8))) {
-const q = drawFrom(enabledPool(d, ['rps']));
-if (q) return q;
-}
 if (skip.indexOf('game') < 0 && gn(c, 'ai-game-en', 1) === 1 && hit(gn(c, 'ai-game-prob', 5))) {
 const q = pickGameInvite(d);
 if (q) return q;

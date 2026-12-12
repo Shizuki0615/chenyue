@@ -7400,11 +7400,11 @@ const yieldReply = !!(opts && opts.yieldReply);
 const name = chatPartnerName();
 let inv = null;
 if (window.taInviteDraw) {
-inv = window.taInviteDraw(c, yieldReply ? { skip: ['rps', 'game'] } : null);
+inv = window.taInviteDraw(c, yieldReply ? { skip: ['game'] } : null);
 } else {
-if (!yieldReply && cfgn(c, 'ai-rps-en', 1) === 1 && hit(cfgn(c, 'ai-rps-prob', 8))) inv = { kind: 'rps', text: '想和你猜拳，来一局？' };
-else if (!yieldReply && cfgn(c, 'ai-game-en', 1) === 1 && hit(cfgn(c, 'ai-game-prob', 5))) { // #301：邀请池扩到六款（原 pong/snake 二选一）
+if (!yieldReply && cfgn(c, 'ai-game-en', 1) === 1 && hit(cfgn(c, 'ai-game-prob', 5))) {
 const GINV_POOL = [
+{ kind: 'rps', text: '想和你猜拳，来一局？' },
 { kind: 'pong', text: '想和你玩一局 Pong，来吗？' },
 { kind: 'snake', text: '想和你玩双人贪吃蛇，来吗？' },
 { kind: 'gomoku', text: '想和你玩一局五子棋，来吗？' },
