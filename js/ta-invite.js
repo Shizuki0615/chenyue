@@ -191,7 +191,22 @@ return null;
 window.taInvitePickAny = function () {
 try {
 const d = tiLoad();
-return drawFrom(enabledPool(d, ['rps', 'pong', 'snake', 'cuddle']));
+const pool = enabledPool(d, ['rps', 'pong', 'snake', 'cuddle']).slice();
+const useDefault = (d.settings || {}).useDefault !== false;
+let allOff = false;
+try {
+allOff = !!window.presetGroup && CATS_TI.every(function (c) { return window.presetGroup.isOff('ta-invite', c[0]); });
+} catch (e0) {}
+if (useDefault && !allOff) {
+['gomoku', 'linkup', 'match3', 'auction'].forEach(function (k) {
+const hasBank = (d.questions || []).some(function (q) { return q && q.kind === k; });
+if (hasBank || !GAME_EXTRA_LINES[k]) return;
+GAME_EXTRA_LINES[k].forEach(function (t, i) {
+pool.push({ id: 'iv_auto_' + k + '_' + i, kind: k, text: t });
+});
+});
+}
+return drawFrom(pool);
 } catch (e) { return null; }
 };
 window.taInvitePickKind = function (kind) {

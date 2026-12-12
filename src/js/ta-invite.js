@@ -244,10 +244,28 @@
     } catch (e) { return null; }
   };
   // 手动触发抽取（更多功能→TA的提问→邀请）：不看开关/概率，全部启用池里抽
+  // 2026-12-12：另外四款游戏在字卡库里没有条目，同样用内置兜底补进候选池，
+  // 否则手动「邀请」也永远只出 Pong/贪吃蛇。兜底仍算系统预设：关掉「使用系统预设」
+  // 或把邀请分类全部停用时不再凭空发起（与整类停用口径一致）。
   window.taInvitePickAny = function () {
     try {
       const d = tiLoad();
-      return drawFrom(enabledPool(d, ['rps', 'pong', 'snake', 'cuddle']));
+      const pool = enabledPool(d, ['rps', 'pong', 'snake', 'cuddle']).slice();
+      const useDefault = (d.settings || {}).useDefault !== false;
+      let allOff = false;
+      try {
+        allOff = !!window.presetGroup && CATS_TI.every(function (c) { return window.presetGroup.isOff('ta-invite', c[0]); });
+      } catch (e0) {}
+      if (useDefault && !allOff) {
+        ['gomoku', 'linkup', 'match3', 'auction'].forEach(function (k) {
+          const hasBank = (d.questions || []).some(function (q) { return q && q.kind === k; });
+          if (hasBank || !GAME_EXTRA_LINES[k]) return;
+          GAME_EXTRA_LINES[k].forEach(function (t, i) {
+            pool.push({ id: 'iv_auto_' + k + '_' + i, kind: k, text: t });
+          });
+        });
+      }
+      return drawFrom(pool);
     } catch (e) { return null; }
   };
   // v8.29 #1003：手动触发按类型抽取（更多功能→TA的提问→贴贴）——只在指定类型的启用池里抽。
