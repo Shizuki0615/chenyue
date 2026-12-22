@@ -1221,6 +1221,12 @@ else { gSet('bg-notify-nodedup', '0'); toast('已关闭：恢复去重（内容�
 }
 const nbBtn = document.getElementById('bg-notify');
 function syncNotifyUI() { if (nbBtn) nbBtn.checked = notifyEnabled; }
+function nbShellNative() {
+try { return !!(window.MochiNative && typeof window.MochiNative.notify === 'function'); } catch (e) { return false; }
+}
+function nbTellShell(on) {
+try { if (window.MochiNative && typeof window.MochiNative.bgNotifyWanted === 'function') window.MochiNative.bgNotifyWanted(!!on); } catch (e) {}
+}
 function nbPermState() {
 if (nativePushAvailable()) return 'granted';
 try { return ('Notification' in window) ? Notification.permission : 'unsupported'; } catch (e) { return 'unsupported'; }
@@ -1236,13 +1242,14 @@ if (nbSettleTimer) { clearTimeout(nbSettleTimer); nbSettleTimer = null; }
 nbSettlePoke = null;
 return nbAttempt;
 }
-function nbRevertOff() { notifyEnabled = false; gSet('bg-notify', '0'); syncNotifyUI(); try { kaSwapTransducer(); } catch (e) {} }
+function nbRevertOff() { notifyEnabled = false; gSet('bg-notify', '0'); syncNotifyUI(); nbTellShell(false); try { kaSwapTransducer(); } catch (e) {} }
 function nbApplyOn(my) {
 if (my !== nbAttempt || nbAppliedFor === my) return;
 nbAppliedFor = my;
 notifyEnabled = true;
 gSet('bg-notify', '1');
 syncNotifyUI();
+nbTellShell(true);   // #1703：套壳内由壳在后台叫醒页面（不出声），不必依赖「后台保活」
 try { kaSwapTransducer(); } catch (e) {}
 nbSyncPermWarn();   // #1014：权限已到位，撤掉行下那条标红说明（否则权限好了还挂着「还挡着」）
 showSysNotification('通知已开启', { body: '后台消息提醒将正常弹窗' });
@@ -1250,6 +1257,12 @@ if (kaIsIOS()) setTimeout(function () { toast('iPhone 提示：受系统限制�
 setTimeout(function () {
 const keep = document.getElementById('bg-keepalive');
 const keepOn = keepEnabled;
+if (nbShellNative()) {
+if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+toast('提醒：需 HTTPS 访问，浏览器才允许通知');
+}
+return;
+}
 const userWantsKeepOff = gGet('bg-keepalive') === '0' || gGet('__ka-user-off') === '1';
 if (!keepOn && userWantsKeepOff) {
 toast('你已手动关闭「后台保活」，保持你的设置；但后台消息可能收不到通知，需要时请手动开启');
@@ -1430,6 +1443,7 @@ const old = store.get('bg-notify');
 if (old !== null) { gSet('bg-notify', old); saved = old; }
 }
 notifyEnabled = saved === '1';
+nbTellShell(notifyEnabled);   // #1703：启动即把意图同步给壳（壳只按「想不想收」决定后台叫不叫醒）
 if ('Notification' in window && Notification.permission === 'granted') { getBadgeUrl(function () {}); }
 syncNotifyUI();
 nbSyncPermWarn();
@@ -1456,6 +1470,7 @@ const wantNotify = gGet('bg-notify') === '1';
 if (wantNotify !== notifyEnabled) {
 notifyEnabled = wantNotify;
 syncNotifyUI();
+nbTellShell(wantNotify);   // #1703：回填后意图可能才到手，壳这边同步跟上
 if (wantNotify) getBadgeUrl(function () {}); // 预热 badge 单色图（同初始化）
 try { console.info('[mochi] #88 回填后重读后台通知：' + (wantNotify ? '开' : '关')); } catch (e) {}
 }

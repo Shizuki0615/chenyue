@@ -1851,6 +1851,15 @@
   }
   const nbBtn = document.getElementById('bg-notify');
   function syncNotifyUI() { if (nbBtn) nbBtn.checked = notifyEnabled; }
+  // #1703：把「后台通知」开关状态同步给套壳（壳的 MochiNative 桥）。壳据此在后台每 45 秒
+  // 叫醒页面跑一次统一心跳（device.js 的 __mochiShellBgTick），全程不播音频——这样不开「后台
+  // 保活」照样收得到后台消息通知。浏览器里没有这个桥，调用天然落空（照旧靠保活）。
+  function nbShellNative() {
+    try { return !!(window.MochiNative && typeof window.MochiNative.notify === 'function'); } catch (e) { return false; }
+  }
+  function nbTellShell(on) {
+    try { if (window.MochiNative && typeof window.MochiNative.bgNotifyWanted === 'function') window.MochiNative.bgNotifyWanted(!!on); } catch (e) {}
+  }
   function nbPermState() {
     // 套壳 App（plus 在场）：原生通道天然可用，等价「权限已授予」——否则开关会被判成 unsupported 直接弹回
     if (nativePushAvailable()) return 'granted';
@@ -1879,13 +1888,14 @@
     nbSettlePoke = null;
     return nbAttempt;
   }
-  function nbRevertOff() { notifyEnabled = false; gSet('bg-notify', '0'); syncNotifyUI(); try { kaSwapTransducer(); } catch (e) {} }
+  function nbRevertOff() { notifyEnabled = false; gSet('bg-notify', '0'); syncNotifyUI(); nbTellShell(false); try { kaSwapTransducer(); } catch (e) {} }
   function nbApplyOn(my) {
     if (my !== nbAttempt || nbAppliedFor === my) return;
     nbAppliedFor = my;
     notifyEnabled = true;
     gSet('bg-notify', '1');
     syncNotifyUI();
+    nbTellShell(true);   // #1703：套壳内由壳在后台叫醒页面（不出声），不必依赖「后台保活」
     try { kaSwapTransducer(); } catch (e) {}
     nbSyncPermWarn();   // #1014：权限已到位，撤掉行下那条标红说明（否则权限好了还挂着「还挡着」）
     showSysNotification('通知已开启', { body: '后台消息提醒将正常弹窗' });
@@ -1900,6 +1910,14 @@
     setTimeout(function () {
       const keep = document.getElementById('bg-keepalive');
       const keepOn = keepEnabled;
+      // #1703：套壳内不再联动「后台保活」——壳在后台自己每 45 秒叫醒页面跑一次心跳
+      //（device.js __mochiShellBgTick），不出声、不抢音频通道，所以保活开关保持用户原样。
+      if (nbShellNative()) {
+        if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+          toast('提醒：需 HTTPS 访问，浏览器才允许通知');
+        }
+        return;
+      }
       // FIX 2026-09-16 #601d：用户已手动关过保活（存储 '0' 或标记 __ka-user-off=1）时
       // 不再强行打开——尊重用户选择，只提醒「通知要靠保活才收得到后台消息」。
       const userWantsKeepOff = gGet('bg-keepalive') === '0' || gGet('__ka-user-off') === '1';
@@ -2143,6 +2161,7 @@
     //   恢复用户存的意图，权限不足由行下标红如实说明，权限到位自动生效（见上方 #1014 注释）。
     //   实测（无头）：旧实现下一次瞬态 denied 就把存量 '1' 永久写成 '0'、权限随后 granted 也回不来。
     notifyEnabled = saved === '1';
+    nbTellShell(notifyEnabled);   // #1703：启动即把意图同步给壳（壳只按「想不想收」决定后台叫不叫醒）
     // v3.13.x：预热 badge 单色图——页面启动即后台生成，首条通知前通常已就绪
     if ('Notification' in window && Notification.permission === 'granted') { getBadgeUrl(function () {}); }
     syncNotifyUI();
@@ -2185,6 +2204,7 @@
       if (wantNotify !== notifyEnabled) {
         notifyEnabled = wantNotify;
         syncNotifyUI();
+        nbTellShell(wantNotify);   // #1703：回填后意图可能才到手，壳这边同步跟上
         if (wantNotify) getBadgeUrl(function () {}); // 预热 badge 单色图（同初始化）
         try { console.info('[mochi] #88 回填后重读后台通知：' + (wantNotify ? '开' : '关')); } catch (e) {}
       }

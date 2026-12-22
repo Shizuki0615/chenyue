@@ -12,6 +12,67 @@
   // undefined）。device.js 是 jsFiles 第一个文件，初始化放最前面，后面所有文件的
   // 启动异常才有地方落，诊断信息的「启动文件异常」一节才有数据。
   try { window.__jsErrors = window.__jsErrors || []; } catch (e0) {}
+  // ===== #1703 壳原生定时唤醒·统一后台心跳入口（不开「后台保活」也收得到后台通知）=====
+  // 用户直派：「不开那个后台保活开关也能弹窗通知」。
+  // 边界先说清：浏览器里做不到——隐藏页面被内核冻结就不产生消息，没有可弹的通知（平台限制，
+  // 代码绕不过去）；套壳 App 里能做：壳已有原生前台服务 + 唤醒锁常驻（KeepAliveService），
+  // 缺的只是「后台定时器被节流/冻结」这一环。
+  // 方案（零音频：不抢音频焦点，也不压低别的 App 的声音）：
+  //   ① 本文件是 jsFiles 第一件（且内联在产物最前），先把「周期 >=30s 的 setInterval 回调」
+  //      登进一张表——登记的是包一层的替身，自然触发也会刷新 last，下面按 last 判重；
+  //   ② 壳在后台每 45s 调一次 window.__mochiShellBgTick()（MainActivity 的 Handler 循环，
+  //      由页面用 MochiNative.bgNotifyWanted 同步「后台通知」开关状态）；
+  //   ③ 入口把「这一拍该跑却还没跑」的回调就地跑一遍——来信/查岗/字卡/提醒这些产生消息的
+  //      定时器因此在后台照常走，消息产生后走现成的 bgNotifyCheck 弹系统通知；
+  //   ④ 单拍上限 40 个、每个 try/catch、重入闸，避免一次唤醒里堆一屏的活把渲染进程拖住。
+  // 与「后台保活」的关系：两条完全独立。保活＝页面自己放音频撑住（占音频通道）；本条＝壳从
+  // 外部叫醒页面（不出声）。用户关掉保活，本条照样生效。
+  (function () {
+    const MIN_MS = 30000;   // 只登记 >=30s 的周期回调（<30s 多是界面动效/输入防抖，后台跑没意义）
+    const MAX_ENTRY = 300;  // 登记表上限：纯防泄漏（反复创建又不清除的定时器）
+    const MAX_RUN = 40;     // 单拍最多补跑几个
+    const reg = [];
+    try { window.__mochiBgTimers = reg; } catch (eB0) {}
+    try {
+      const _si = window.setInterval;
+      if (typeof _si === 'function' && !_si.__mochiBgWrapped) {
+        const wrapped = function (fn, ms) {
+          try {
+            if (typeof fn === 'function' && ms >= MIN_MS && reg.length < MAX_ENTRY) {
+              const e = { ms: ms, last: 0, fn: fn };
+              const call = function () { e.last = Date.now(); return fn.apply(this, arguments); };
+              e.call = call;
+              reg.push(e);
+              return _si.call(window, call, ms);
+            }
+          } catch (eB1) {}
+          return _si.apply(window, arguments);
+        };
+        wrapped.__mochiBgWrapped = true;
+        window.setInterval = wrapped;
+      }
+    } catch (eB2) {}
+    let ticking = false;
+    window.__mochiShellBgTick = function () {
+      if (ticking) return 0;   // 上一拍还没跑完（某个回调卡住）就跳过，绝不叠加
+      ticking = true;
+      let n = 0;
+      try {
+        const now = Date.now();
+        for (let i = 0; i < reg.length && n < MAX_RUN; i++) {
+          const e = reg[i];
+          if (!e || typeof e.fn !== 'function') continue;
+          // 该跑点＝min(周期,60s) 的 90%：60s 档的后台每分钟补一拍，5 分钟档的也每分钟最多一拍
+          if (e.last && now - e.last < Math.min(e.ms, 60000) * 0.9) continue;
+          e.last = now;
+          n++;
+          try { e.fn(); } catch (eB3) {}
+        }
+      } catch (eB4) {}
+      ticking = false;
+      return n;
+    };
+  })();
   // ===== 全局轻提示 window.toast（v3.27.x）=====
   // 用户反馈：「设置里好多开启/关闭开关，点了没有任何提示，不知道到底切没切」。
   // 根因：全项目 20+ 个文件（incoming-requests / ta-ask / ta-mood / reply-settings /

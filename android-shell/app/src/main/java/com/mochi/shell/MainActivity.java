@@ -17,6 +17,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.MediaStore;
 import android.provider.Settings;
@@ -46,6 +48,46 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> filePathCallback;
     private PermissionRequest pendingPermission;
 
+    // #1703：后台通知的原生心跳——不开「后台保活」也收得到消息通知
+    // 页面切到后台后，WebView 里的定时器会被系统节流/冻结，产生消息的定时器停摆＝没有消息
+    // 可弹。壳这边不出任何声音（不抢音频焦点、不压低别的 App 的音乐），只在后台每 45 秒
+    // 叫醒页面跑一次统一心跳入口 window.__mochiShellBgTick()（device.js 里登记的那批
+    // >=30s 周期回调）。开关由页面通过 MochiNative.bgNotifyWanted(bool) 同步。
+    private static final long BG_TICK_MS = 45000;
+    private static final long BG_TICK_FIRST_MS = 15000; // 切后台先等 15 秒：短暂离开不必白叫一次
+    private volatile boolean bgTickOn = false;
+    private Handler bgHandler;
+    private final Runnable bgTick = new Runnable() {
+        @Override
+        public void run() {
+            try {
+                if (web != null) {
+                    web.evaluateJavascript(
+                            "try{window.__mochiShellBgTick&&window.__mochiShellBgTick()}catch(e){}", null);
+                }
+            } catch (Exception ignored) {}
+            if (bgTickOn) {
+                try { bgHandler().postDelayed(this, BG_TICK_MS); } catch (Exception ignored) {}
+            }
+        }
+    };
+
+    private Handler bgHandler() {
+        if (bgHandler == null) bgHandler = new Handler(Looper.getMainLooper());
+        return bgHandler;
+    }
+
+    private void startBgTicker() {
+        try {
+            bgHandler().removeCallbacks(bgTick);
+            bgHandler().postDelayed(bgTick, BG_TICK_FIRST_MS);
+        } catch (Exception ignored) {}
+    }
+
+    private void stopBgTicker() {
+        try { if (bgHandler != null) bgHandler.removeCallbacks(bgTick); } catch (Exception ignored) {}
+    }
+
     // #1687：WebView 没有 Notification API，页面通知转原生
     private class NotifyBridge {
         @JavascriptInterface
@@ -56,6 +98,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String permission() {
             return "granted";
+        }
+
+        // #1703：页面把「后台通知」开关状态同步过来——开着才在后台叫醒页面，关掉立刻停（省电）
+        @JavascriptInterface
+        public void bgNotifyWanted(boolean on) {
+            bgTickOn = on;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() { if (!bgTickOn) stopBgTicker(); }
+            });
         }
 
         // #1690：状态栏电量跟随手机真实电量
@@ -481,6 +533,20 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         goBackInApp();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        // 回到前台＝页面自己的定时器恢复正常节拍，原生心跳停掉（不叠着跑）
+        stopBgTicker();
+    }
+
+    @Override
+    protected void onStop() {
+        // #1703：切后台才开始叫醒页面（须页面开过「后台通知」）
+        if (bgTickOn) startBgTicker();
+        super.onStop();
     }
 
     @Override

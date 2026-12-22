@@ -400,6 +400,11 @@ console.log('已复制 PWA 文件 → ' + pwaFiles.join(', ') + '（sw 缓存版
 // （防止并行会话/旧缓冲把已移除的代码改回来）。
 // 维护：新增关键修复时在此登记一行 { name, file, needle }（needle 为产物中的特征串）。
 const FIX_SENTINELS = [
+  { name: '#1703a 壳原生定时叫醒·后台统一心跳入口（删＝不开「后台保活」时后台定时器被冻结，消息不产生、通知不弹＝用户「必须点进去才弹」复发）', file: 'js/device.js', needle: 'window.__mochiShellBgTick = function () {' },
+  { name: '#1703b 心跳登记 >=30s 周期 setInterval（删＝入口空转，产生消息的定时器一个都补不到）', file: 'js/device.js', needle: 'if (typeof fn === \'function\' && ms >= MIN_MS && reg.length < MAX_ENTRY) {' },
+  { name: '#1703c 心跳按 last 判重（删＝同一拍把刚跑过的回调再跑一遍，随机掷点翻倍）', file: 'js/device.js', needle: 'if (e.last && now - e.last < Math.min(e.ms, 60000) * 0.9) continue;' },
+  { name: '#1703d 开关状态同步给壳（删＝壳永远不知道用户想收通知，后台一次都不叫醒）', file: 'js/bg-keep.js', needle: 'window.MochiNative.bgNotifyWanted(!!on)' },
+  { name: '#1703e 套壳内不再联动「后台保活」（删＝开通知又把保活强开回来，用户「不开保活也要通知」的要求作废）', file: 'js/bg-keep.js', needle: 'if (nbShellNative()) {' },
   { name: '#1546a TA 发这条动态时主动贴一张的闸（该桌面 sticker 池非空＋朋友圈表情包类型闸开着＋掷中 fd-post-sticker；删＝作者点名的主动贴从贴纸层消失）', file: 'js/feed.js', needle: "if (g.stPool && g.stPool.length && feedTypeOn(cid, 'sticker') && Math.random() * 100 < cfg.postSticker) {" },
   { name: '#1546b 主动贴的载荷接 #1219 令牌升级链（漏接＝整张 dataURL 顶进权威键 feed-posts，过大键线后被剥图＝「照片消失只剩贴纸」那一族回流）', file: 'js/feed.js', needle: 'if (taStk) feedStickerTokUpgrade(post.id, taStk);' },
   { name: '#1546c 取生成器这一轮已算好的 sticker 池（零额外扫库，#931 卡顿族口径；改成再调一次 cardPool＝每次发动态多扫一遍全库）', file: 'js/feed.js', needle: 'stPool: uniqArr(pool.sticker)' },
