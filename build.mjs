@@ -400,6 +400,8 @@ console.log('已复制 PWA 文件 → ' + pwaFiles.join(', ') + '（sw 缓存版
 // （防止并行会话/旧缓冲把已移除的代码改回来）。
 // 维护：新增关键修复时在此登记一行 { name, file, needle }（needle 为产物中的特征串）。
 const FIX_SENTINELS = [
+  { name: '#1710a 读不到意图时不许向壳报「关」（一次假关＝壳清掉记住的意图、后台唤醒链停摆，消息堆到回前台才批量补生成＝「一股脑弹出来」）', file: 'js/bg-keep.js', needle: 'if (saved !== null && saved !== undefined) nbTellShell(notifyEnabled);' },
+  { name: '#1710b 回填重读同样加「已知才报」闸（删＝16s 兜底重读在回填未到时报 false，同族复发）', file: 'js/bg-keep.js', needle: 'const notifyKnown = rawNotify !== null && rawNotify !== undefined;' },
   { name: '#1709a 诊断摊开通知闸门算术（到达/已发/去重/过渡/重放；删＝「前几分钟弹后面不弹」这类报障又只剩猜）', file: 'js/device.js', needle: '通知闸门：到达' },
   { name: '#1709b 诊断对照「壳唤醒 vs 页面执行」（删＝分不清页面被冻结还是通知被拦，等于把两类故障混成一类）', file: 'js/device.js', needle: '后台心跳：壳唤醒' },
   { name: '#1704a 删除回前台重复弹的「后台保活已关闭…通知不会弹」提醒（回流＝每次回前台又弹一次；#1703 后这句话在套壳里本就是错的，作者点名删）', file: 'js/bg-keep.js', needle: '提醒：后台保活已关闭', absent: true },

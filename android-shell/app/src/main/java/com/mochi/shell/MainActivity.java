@@ -63,6 +63,27 @@ public class MainActivity extends Activity {
     private long tickLastAt = 0;     // 最近一次唤醒的时刻
     private Handler bgHandler;
 
+    // #1710：开关状态落本机（SharedPreferences）——真机诊断（v8.89.6，后台挂 8 分钟只唤醒 4 次）
+    // 暴露出的真正断点：唤醒链全靠页面在「加载完成那一刻」用 bgNotifyWanted(true) 告诉壳，一旦
+    // 页面在后台被系统重载（诊断单：后台终止累计 787 次）、或那一刻读到的存储值还是空的，壳这边
+    // 就拿不到授权 ⇒ 定时器根本不会起步 ⇒ 后台一分钟都不再叫醒页面，消息全堆到回前台那一刻才
+    // 补生成（用户看到的就是「一股脑弹出来」）。现在壳自己记住用户的意图：页面说过一次开，
+    // 进程重建／页面重载都不再依赖它重新开口。
+    private static final String PREF = "mochi-shell";
+    private void prefPut(String k, boolean v) {
+        try { getSharedPreferences(PREF, MODE_PRIVATE).edit().putBoolean(k, v).apply(); } catch (Exception ignored) {}
+    }
+    private boolean prefGet(String k) {
+        try { return getSharedPreferences(PREF, MODE_PRIVATE).getBoolean(k, false); } catch (Exception e) { return false; }
+    }
+    // 本机记住的意图恢复（onCreate 调一次）：要通知就先把保进程的服务与唤醒链备好
+    private void restoreWanted() {
+        wantNotify = prefGet("notify");
+        wantKeep = prefGet("keep");
+        bgTickOn = wantNotify;
+        if (wantNotify || wantKeep) syncRunService();
+    }
+
     // #1705：后台服务按需起停——「后台通知」或「后台保活」任一开着才需要它保进程；
     // 两个都关就停掉，通知栏那条常驻通知随之消失。
     private void syncRunService() {
@@ -126,6 +147,7 @@ public class MainActivity extends Activity {
         public void bgNotifyWanted(boolean on) {
             wantNotify = on;
             bgTickOn = on;
+            prefPut("notify", on);   // #1710：壳自己记住，页面重载/进程重建后不必再问一次
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
@@ -140,6 +162,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void keepAliveWanted(boolean on) {
             wantKeep = on;
+            prefPut("keep", on);     // #1710：同上，落本机
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() { syncRunService(); }
@@ -470,6 +493,7 @@ public class MainActivity extends Activity {
         // 开「后台通知」或「后台保活」才起，两个都关＝服务停、通知消失、不出任何声音。
 
         askIgnoreBattery();
+        restoreWanted();   // #1710：先把本机记住的开关意图恢复（决定要不要备好保进程服务与唤醒链）
         setupBackGesture();
         // 每次启动明确显示壳版本，便于确认覆盖安装是否真的成功
         try {
@@ -615,6 +639,12 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        stopBgTicker();   // #1710：与 onStart 双保险（有的 ROM 顺序/时机不同，停两次无副作用）
+    }
+
+    @Override
     protected void onStop() {
         // #1703：切后台才开始叫醒页面（须页面开过「后台通知」）
         if (bgTickOn) startBgTicker();
@@ -623,6 +653,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        // #1710：唤醒链改在 onPause 就起步——真机上见过 onStop 迟迟不来／干脆不来的场景，
+        // 只挂 onStop 的话那一次后台就一次都不会被叫醒（诊断单里 8 分钟只唤醒 4 次即此形态）。
+        // onPause 一定先于 onStop 发生，双挂＝两条入口都留；重复 post 只是把 15s 计时重置，无害。
+        if (bgTickOn) startBgTicker();
         super.onPause();
     }
 

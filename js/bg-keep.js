@@ -1448,7 +1448,7 @@ const old = store.get('bg-notify');
 if (old !== null) { gSet('bg-notify', old); saved = old; }
 }
 notifyEnabled = saved === '1';
-nbTellShell(notifyEnabled);   // #1703：启动即把意图同步给壳（壳只按「想不想收」决定后台叫不叫醒）
+if (saved !== null && saved !== undefined) nbTellShell(notifyEnabled);
 if ('Notification' in window && Notification.permission === 'granted') { getBadgeUrl(function () {}); }
 syncNotifyUI();
 nbSyncPermWarn();
@@ -1471,8 +1471,10 @@ try { console.info('[mochi] #88 回填后重读后台保活：' + (wantKeep ? '�
 }
 }
 if (!notifyUserTouched) {
-const wantNotify = gGet('bg-notify') === '1';
-if (wantNotify !== notifyEnabled) {
+const rawNotify = gGet('bg-notify');
+const wantNotify = rawNotify === '1';
+const notifyKnown = rawNotify !== null && rawNotify !== undefined;
+if (notifyKnown && wantNotify !== notifyEnabled) {
 notifyEnabled = wantNotify;
 syncNotifyUI();
 nbTellShell(wantNotify);   // #1703：回填后意图可能才到手，壳这边同步跟上

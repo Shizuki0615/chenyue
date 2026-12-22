@@ -2168,7 +2168,10 @@
     //   恢复用户存的意图，权限不足由行下标红如实说明，权限到位自动生效（见上方 #1014 注释）。
     //   实测（无头）：旧实现下一次瞬态 denied 就把存量 '1' 永久写成 '0'、权限随后 granted 也回不来。
     notifyEnabled = saved === '1';
-    nbTellShell(notifyEnabled);   // #1703：启动即把意图同步给壳（壳只按「想不想收」决定后台叫不叫醒）
+    // #1710：只在「读到过用户意图」时才向壳开口——saved 为 null（IndexedDB 回填还没到）时
+    // 发 false 会把壳里记住的「要收通知」清掉，后台唤醒链当场停摆，消息全堆到回前台才补生成
+    // （真机诊断：后台挂 8 分钟只唤醒 4 次、回来一股脑弹）。null＝不知道，就闭嘴，等回填重读。
+    if (saved !== null && saved !== undefined) nbTellShell(notifyEnabled);
     // v3.13.x：预热 badge 单色图——页面启动即后台生成，首条通知前通常已就绪
     if ('Notification' in window && Notification.permission === 'granted') { getBadgeUrl(function () {}); }
     syncNotifyUI();
@@ -2207,8 +2210,12 @@
       // FIX 2026-09-22 #1014：回填只重读「用户意图」，不再看权限读数——一次失真的 denied 读数
       //   曾经把开关自己关掉并把存储写死 '0'（用户实报「开启后切后台会自动关闭」），
       //   权限不足改由行下标红条说明，权限到位自动生效。
-      const wantNotify = gGet('bg-notify') === '1';
-      if (wantNotify !== notifyEnabled) {
+      const rawNotify = gGet('bg-notify');
+      const wantNotify = rawNotify === '1';
+      // #1710：读不到（null/undefined＝回填还没到）就别向壳发 false——同初始化那条闸，
+      // 一次假「关」会把壳记住的意图清掉、后台唤醒链当场停摆。
+      const notifyKnown = rawNotify !== null && rawNotify !== undefined;
+      if (notifyKnown && wantNotify !== notifyEnabled) {
         notifyEnabled = wantNotify;
         syncNotifyUI();
         nbTellShell(wantNotify);   // #1703：回填后意图可能才到手，壳这边同步跟上
