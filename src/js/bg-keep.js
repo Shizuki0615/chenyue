@@ -1853,7 +1853,7 @@
   }
   const nbBtn = document.getElementById('bg-notify');
   function syncNotifyUI() { if (nbBtn) nbBtn.checked = notifyEnabled; }
-  // #1703：把「后台通知」开关状态同步给套壳（壳的 MochiNative 桥）。壳据此在后台每 45 秒
+  // #1703：把「后台通知」开关状态同步给套壳（壳的 MochiNative 桥）。壳据此在后台每 30 秒
   // 叫醒页面跑一次统一心跳（device.js 的 __mochiShellBgTick），全程不播音频——这样不开「后台
   // 保活」照样收得到后台消息通知。浏览器里没有这个桥，调用天然落空（照旧靠保活）。
   function nbShellNative() {
@@ -1917,7 +1917,7 @@
     setTimeout(function () {
       const keep = document.getElementById('bg-keepalive');
       const keepOn = keepEnabled;
-      // #1703：套壳内不再联动「后台保活」——壳在后台自己每 45 秒叫醒页面跑一次心跳
+      // #1703：套壳内不再联动「后台保活」——壳在后台自己每 30 秒叫醒页面跑一次心跳
       //（device.js __mochiShellBgTick），不出声、不抢音频通道，所以保活开关保持用户原样。
       if (nbShellNative()) {
         if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {

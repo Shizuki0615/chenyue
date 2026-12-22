@@ -51,11 +51,13 @@ public class MainActivity extends Activity {
 
     // #1703：后台通知的原生心跳——不开「后台保活」也收得到消息通知
     // 页面切到后台后，WebView 里的定时器会被系统节流/冻结，产生消息的定时器停摆＝没有消息
-    // 可弹。壳这边不出任何声音（不抢音频焦点、不压低别的 App 的音乐），只在后台每 45 秒
-    // 叫醒页面跑一次统一心跳入口 window.__mochiShellBgTick()（device.js 里登记的那批
+    // 可弹。壳这边不出任何声音（不抢音频焦点、不压低别的 App 的音乐），只在后台每 30 秒    // 叫醒页面跑一次统一心跳入口 window.__mochiShellBgTick()（device.js 里登记的那批
     // >=30s 周期回调）。开关由页面通过 MochiNative.bgNotifyWanted(bool) 同步。
-    private static final long BG_TICK_MS = 45000;
-    private static final long BG_TICK_FIRST_MS = 15000; // 切后台先等 15 秒：短暂离开不必白叫一次
+    // #1711：节奏按作者选定调快——切后台 5 秒先叫一次，之后每 30 秒一次（原 15s + 45s）。
+    // 真机诊断：45 秒档下 58 分钟后台只累计 34 次唤醒（≈1.7 分钟一次，息屏后被 ROM 拖慢），
+    // 消息弹得偏晚。调快后单次叫醒成本不变（一次 evaluateJavascript + 几十个短检查）。
+    private static final long BG_TICK_MS = 30000;
+    private static final long BG_TICK_FIRST_MS = 5000; // 切后台 5 秒先补一拍：多数「切出去马上来消息」落在这段
     private volatile boolean bgTickOn = false;
     private volatile boolean wantNotify = false;
     private volatile boolean wantKeep = false;

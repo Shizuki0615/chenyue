@@ -20,7 +20,7 @@
   // 方案（零音频：不抢音频焦点，也不压低别的 App 的声音）：
   //   ① 本文件是 jsFiles 第一件（且内联在产物最前），先把「周期 >=30s 的 setInterval 回调」
   //      登进一张表——登记的是包一层的替身，自然触发也会刷新 last，下面按 last 判重；
-  //   ② 壳在后台每 45s 调一次 window.__mochiShellBgTick()（MainActivity 的 Handler 循环，
+  //   ② 壳在后台每 30s 调一次 window.__mochiShellBgTick()（MainActivity 的 Handler 循环，
   //      由页面用 MochiNative.bgNotifyWanted 同步「后台通知」开关状态）；
   //   ③ 入口把「这一拍该跑却还没跑」的回调就地跑一遍——来信/查岗/字卡/提醒这些产生消息的
   //      定时器因此在后台照常走，消息产生后走现成的 bgNotifyCheck 弹系统通知；
