@@ -400,6 +400,9 @@ console.log('已复制 PWA 文件 → ' + pwaFiles.join(', ') + '（sw 缓存版
 // （防止并行会话/旧缓冲把已移除的代码改回来）。
 // 维护：新增关键修复时在此登记一行 { name, file, needle }（needle 为产物中的特征串）。
 const FIX_SENTINELS = [
+  { name: '#1704a 删除回前台重复弹的「后台保活已关闭…通知不会弹」提醒（回流＝每次回前台又弹一次；#1703 后这句话在套壳里本就是错的，作者点名删）', file: 'js/bg-keep.js', needle: '提醒：后台保活已关闭', absent: true },
+  { name: '#1704b 删除设置页「后台保活」下面那段红字说明（两条必知限制；回流＝用户点名要删的说明又铺回来），同时 #977 的开启提示仍保留', file: 'template.html', needle: '两条必知限制（手机/浏览器限制，不是故障）', absent: true },
+  { name: '#1705 保活开关状态同步给壳（删＝壳的后台服务不再跟着开关起停，关了保活服务还在跑、常驻通知还在）', file: 'js/bg-keep.js', needle: 'window.MochiNative.keepAliveWanted(!!on)' },
   { name: '#1703a 壳原生定时叫醒·后台统一心跳入口（删＝不开「后台保活」时后台定时器被冻结，消息不产生、通知不弹＝用户「必须点进去才弹」复发）', file: 'js/device.js', needle: 'window.__mochiShellBgTick = function () {' },
   { name: '#1703b 心跳登记 >=30s 周期 setInterval（删＝入口空转，产生消息的定时器一个都补不到）', file: 'js/device.js', needle: 'if (typeof fn === \'function\' && ms >= MIN_MS && reg.length < MAX_ENTRY) {' },
   { name: '#1703c 心跳按 last 判重（删＝同一拍把刚跑过的回调再跑一遍，随机掷点翻倍）', file: 'js/device.js', needle: 'if (e.last && now - e.last < Math.min(e.ms, 60000) * 0.9) continue;' },
@@ -4673,8 +4676,10 @@ const FIX_SENTINELS = [
   { name: '#975d 报修章「问 AI」免责·离线兜底（删＝断网/弱网用户在报修章看不到甄别提醒）', file: 'template.html', needle: '注意：AI 的回答无法保证 100% 正确——AI 也会出错和骗人，请自行甄别。</p>' },
   // #975e 退役（2026-10-01 #1536 作者直派「公告最末的以上内容删掉」）：整段 mandatory note（含「让 AI 修/问 AI」免责）
   //   随直派删除＝口径变更非修复丢失；「问 AI 自行甄别」口径仍由 #975b/#975d（报修章）与目录第 2 章承载，见 FIX-REGRESSION.md
-  { name: '#977a 保活两条硬限制红条挂在行下（删＝设置页看不到「占音频截断/挂久失效重开」提醒）', file: 'index.html', needle: 'id="bg-keep-sub"' },
-  { name: '#977b 红条文案本体·音频截断语义（文案被改没只剩空壳＝限制没说清）', file: 'index.html', needle: '刷视频、听音乐会把保活截断' },
+  // #1704：作者直派删掉「后台保活」行下整段红条（#977 那批），这两条随之改判删除型——名字一字不动，
+  //   只把 needle 翻成 absent（红条/文案回流＝用户点名要删的说明又铺回来）。
+  { name: '#977a 保活两条硬限制红条挂在行下（删＝设置页看不到「占音频截断/挂久失效重开」提醒）', file: 'index.html', needle: 'id="bg-keep-sub"', absent: true },
+  { name: '#977b 红条文案本体·音频截断语义（文案被改没只剩空壳＝限制没说清）', file: 'index.html', needle: '刷视频、听音乐会把保活截断', absent: true },
   { name: '#977c 后台弹窗行补失效恢复口径（删＝弹窗行不再指向「彻底关闭网页重新打开再开开关」）', file: 'index.html', needle: '失效后彻底关闭网页重新打开，再把两个开关重新打开' },
   { name: '#977d 手动开启保活即弹两条限制弹窗（删＝开启时没有当面告知）', file: 'js/bg-keep.js', needle: 'startKeepAlive(true); kaOpenEnableHints();' },
   { name: '#977e 长后台冻结回前台当面提示（删＝被冻结过的回前台不再提示失效与恢复方法）', file: 'js/bg-keep.js', needle: '挂后台太久，保活被系统冻结截断过' },
@@ -4831,7 +4836,11 @@ const FIX_SENTINELS = [
   { name: '#1003o 功能大全里能搜到新的手动触发（删＝用户在搜索里找不到这三枚）', file: 'js/feature-hub.js', needle: "'#more-xck-now'" },
   { name: '#1001a 上个后台会话被系统丢弃/关闭时当面提示（删＝这条实锤只剩诊断里，用户又把「回来自动刷新」当 bug；#1455 重锚：#961/#1199 文案改版，锚收到当前 kaDiedNotice toast 句）', file: 'js/bg-keep.js', needle: "刚才这个页面在后台被手机收回过一次" },
   { name: '#1001b 通知开关开着但权限待决时当面提示（删＝开关亮着却不弹窗，用户报「开关坏了」）', file: 'js/bg-keep.js', needle: '但浏览器还没给通知权限' },
-  { name: '#1001c 设置行红条写明「开着保活/通知不会在后台自动换新版」（删＝用户把「不自动更新」当更新坏了）', file: 'template.html', needle: '开着「后台保活」或「后台通知」时，页面不会在后台自动换新版' },
+  // #1704：作者直派删掉设置页「后台保活」行下整段红条（重复弹的提醒＋这段说明一起删）。
+  //   #1001c/#1370d 原本锚的是那段红条里的两句话，整块删除后改判「这句不许回来」——
+  //   name 一字不动（登记表名字不能缩），只把 needle 转成删除型；该行为本身没变
+  //   （见 __mochiShellNoAutoReload 与 pwa.js 的背景自动升级闸）。
+  { name: '#1001c 设置行红条写明「开着保活/通知不会在后台自动换新版」（删＝用户把「不自动更新」当更新坏了）', file: 'template.html', needle: '开着「后台保活」或「后台通知」时，页面不会在后台自动换新版', absent: true },
   { name: '#1001d 功能说明保活胶囊补同章（删＝只在一处口径，用户翻功能说明看不到）', file: 'js/settings-help.js', needle: '【开着保活时不会在后台自动换新版】' },
   { name: '#1001e 使用说明「前提 2 · 通知权限」补权限待决口径（删＝与 #988 起「开关保持开启」的实际行为不符）', file: 'template.html', needle: '如果你还没在弹窗里做出选择（弹窗挂着没点、或直接切走了），开关会保持开启并提示你去允许' },
   // #1476 重锚：函数签名加 why 参数（挂枪来源 repin350/heal-even/heal-stall/heal-draw 随取证环落诊断单），旧形态 `function chatResumeRealign() {` 随之退役
@@ -5765,7 +5774,7 @@ const FIX_SENTINELS = [
   { name: '#1370a 使用说明第 11 节新增「另一种卡＝手机把网页收回了」条目（删＝用户只剩「数据多才会卡」一条路，切回来白一下无从对症）', file: 'template.html', needle: '<b>还有一类「卡」不是数据多，是手机把网页收回了</b>' },
   { name: '#1370b 安卓四步给的是系统级那只手（省电/电池策略→无限制/允许后台活动＋别让它优化这个应用），不是浏览器内的标签页开关', file: 'template.html', needle: '别让它「优化」这个应用' },
   { name: '#1370c 「标签页开关管不到桌面 PWA」这条纠偏写进第 11 节（删＝用户继续去关睡眠标签页/内存节省程序，白忙活之后判定网站坏了）', file: 'template.html', needle: '<b>去改那两处没有用</b>' },
-  { name: '#1370d 设置页「后台保活」行下红条的最有效一步已换成系统省电＋最近任务锁定（改回标签页开关＝#1199 用户实报「上面写的方法也没有用」复发）', file: 'template.html', needle: '止住它最有效的一步＝去 系统设置 → 应用' },
+  { name: '#1370d 设置页「后台保活」行下红条的最有效一步已换成系统省电＋最近任务锁定（改回标签页开关＝#1199 用户实报「上面写的方法也没有用」复发）', file: 'template.html', needle: '止住它最有效的一步＝去 系统设置 → 应用', absent: true },
   { name: '#1370e 功能说明「止住回收最有效的一步」章给出的动作在系统设置侧（与 #1370d 同口径的另一面镜子）', file: 'js/settings-help.js', needle: '【止住回收最有效的一步】先去 系统设置 → 应用' },
   { name: '#1370f 旧结论不许回到功能说明（复活＝同一件事在三处镜子互相打架，用户按哪一处做都不对）', file: 'js/settings-help.js', needle: '【止住回收最有效的一步】Chrome：设置 → 性能', absent: true },
   { name: '#1370g 同一句旧结论不许回到设置页行下红条（删掉型针：本文件注释里也不写裸串）', file: 'template.html', needle: '止住它最有效的一步＝Chrome 设置→性能', absent: true },

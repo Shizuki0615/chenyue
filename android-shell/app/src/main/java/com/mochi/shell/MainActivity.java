@@ -56,7 +56,23 @@ public class MainActivity extends Activity {
     private static final long BG_TICK_MS = 45000;
     private static final long BG_TICK_FIRST_MS = 15000; // 切后台先等 15 秒：短暂离开不必白叫一次
     private volatile boolean bgTickOn = false;
+    private volatile boolean wantNotify = false;
+    private volatile boolean wantKeep = false;
     private Handler bgHandler;
+
+    // #1705：后台服务按需起停——「后台通知」或「后台保活」任一开着才需要它保进程；
+    // 两个都关就停掉，通知栏那条常驻通知随之消失。
+    private void syncRunService() {
+        try {
+            Intent svc = new Intent(this, KeepAliveService.class);
+            if (wantNotify || wantKeep) {
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
+                else startService(svc);
+            } else {
+                stopService(svc);
+            }
+        } catch (Exception ignored) {}
+    }
     private final Runnable bgTick = new Runnable() {
         @Override
         public void run() {
@@ -103,10 +119,25 @@ public class MainActivity extends Activity {
         // #1703：页面把「后台通知」开关状态同步过来——开着才在后台叫醒页面，关掉立刻停（省电）
         @JavascriptInterface
         public void bgNotifyWanted(boolean on) {
+            wantNotify = on;
             bgTickOn = on;
             runOnUiThread(new Runnable() {
                 @Override
-                public void run() { if (!bgTickOn) stopBgTicker(); }
+                public void run() {
+                    if (!bgTickOn) stopBgTicker();
+                    syncRunService();
+                }
+            });
+        }
+
+        // #1705：网页侧「后台保活」开关也报进来——只为让后台服务跟着开关走（该起时起、该停时停），
+        // 声音一概在网页里出，壳这边一行音频都不播。
+        @JavascriptInterface
+        public void keepAliveWanted(boolean on) {
+            wantKeep = on;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() { syncRunService(); }
             });
         }
 
@@ -403,9 +434,9 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 3);
         }
 
-        Intent svc = new Intent(this, KeepAliveService.class);
-        if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
-        else startService(svc);
+        // #1705：后台服务不再无条件启动（它以前在 onCreate 里就起、还带一段循环音频＝用户
+        // 「关了保活照样压低别的 App / 通知栏一直挂着保活条」的来源）。现在由页面按需开关：
+        // 开「后台通知」或「后台保活」才起，两个都关＝服务停、通知消失、不出任何声音。
 
         askIgnoreBattery();
         setupBackGesture();

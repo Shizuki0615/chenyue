@@ -692,6 +692,7 @@ function startKeepAlive(showToast) {
 if (keepAudio) return;
 try {
 if (!kaBuildTransducer(KA_VOL_BASE)) { if (showToast) toast('后台保活启动失败（无法生成保活音频）'); return; }
+kaTellShellKeep(true);   // #1705：壳据此起「保进程」前台服务（壳本身不播音频，声音只在网页里）
 const playIt = function () {
 if (musicNowPlaying() && document.visibilityState !== 'hidden') return;
 const p = keepAudio.el.play();
@@ -789,6 +790,7 @@ kaWebrtcStop();
 clearInterval(keepInterval);
 keepAudio = null;
 keepInterval = null;
+kaTellShellKeep(false);   // #1705：壳的保进程服务跟着开关停（两个开关都关＝服务停、常驻通知消失）
 if (showToast) toast('后台保活已关闭');
 }
 function healKeepAlive() {
@@ -1223,6 +1225,9 @@ const nbBtn = document.getElementById('bg-notify');
 function syncNotifyUI() { if (nbBtn) nbBtn.checked = notifyEnabled; }
 function nbShellNative() {
 try { return !!(window.MochiNative && window.MochiNative.bgNotifyWanted); } catch (e) { return false; }
+}
+function kaTellShellKeep(on) {
+try { if (window.MochiNative && typeof window.MochiNative.keepAliveWanted === 'function') window.MochiNative.keepAliveWanted(!!on); } catch (e) {}
 }
 function nbTellShell(on) {
 try { if (window.MochiNative && typeof window.MochiNative.bgNotifyWanted === 'function') window.MochiNative.bgNotifyWanted(!!on); } catch (e) {}
@@ -1831,12 +1836,6 @@ nbPermRecheck();
 try { kaNoticeAfterSplash(tryShowKaDiedNotice); } catch (e) {}
 try { if (kaPermNoticeArmed) kaNoticeAfterSplash(nbPermPendingNotice); } catch (e) {}
 const saved = gGet('bg-notify');
-if (saved === '1') {
-const keepOn = keepEnabled;
-if (!keepOn) {
-toast('提醒：后台保活已关闭，后台消息到不了，通知不会弹（设置里开启）');
-}
-}
 try {
 const chatPage = document.getElementById('page-chat');
 const inChat = chatPage && !chatPage.hidden;

@@ -24,9 +24,11 @@
 ## 结构
 
 - `MainActivity.java`：WebView 加载 `https://shizuki0615.github.io/chenyue/`，不调用
-  `onPause/pauseTimers`，切后台 JS 继续跑；启动前台服务；申请忽略电池优化。
+  `onPause/pauseTimers`，切后台 JS 继续跑；按页面开关起停前台服务；申请忽略电池优化。
 - `KeepAliveService.java`：`startForeground(..., FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)`，
-  循环播放 `res/raw/keepalive.wav`（近静音 220Hz），持有 WakeLock。
+  **不播任何音频**（#1705：录音频会挂在 MUSIC 流上，等于在系统眼里「本站正在放媒体」＝压低别的
+  App 的音乐，且网页开关关不掉它），只持有 WakeLock 保进程；页面开「后台通知」或「后台保活」
+  才启动，两个都关就停。
 - `AndroidManifest.xml`：已声明 `FOREGROUND_SERVICE_MEDIA_PLAYBACK`、`POST_NOTIFICATIONS`、
   `WAKE_LOCK`、`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`，服务类型 `mediaPlayback`。
 

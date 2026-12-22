@@ -785,7 +785,7 @@
           // #977 长后台失效当面提示（用户直派「当后台长时间挂着，功能会失效，需要重新关掉网页
           //   打开并重新打开功能」）：心跳断流＝这段后台里页面被系统冻结过，保活/后台弹窗在这段
           //   时间实际停摆。只在「本次后台挂满 10 分钟且发生过冻结」的回前台提示一次（短冻结高频，
-          //   弹了反而吵）；恢复方法口径与 #bg-keep-sub 红条 / 功能说明胶囊一致。
+          //   弹了反而吵）；恢复方法口径与功能说明胶囊一致（#1704 起设置页那条红字已删）。
           if (kaHb.hid && kaHb.resumed - kaHb.hid >= 600000) {
             toast('⚠ 挂后台太久，保活被系统冻结截断过\n这段时间的后台消息/后台弹窗可能失效（回本页已自动恢复）\n经常失效：彻底关闭网页重新打开，再把「后台保活」「后台弹窗」开关重新打开', 6000);
           }
@@ -1037,6 +1037,7 @@
       //   媒体通道；关档＝原媒体元素路逐字，含上面的在册顺序与 #724 基础档）；src 取不到时的
       //   toast 语义留在原位。
       if (!kaBuildTransducer(KA_VOL_BASE)) { if (showToast) toast('后台保活启动失败（无法生成保活音频）'); return; }
+      kaTellShellKeep(true);   // #1705：壳据此起「保进程」前台服务（壳本身不播音频，声音只在网页里）
       const playIt = function () {
         // #1678：前台音乐在播才让位；后台仍要起保活（换歌空档防冻结）
         if (musicNowPlaying() && document.visibilityState !== 'hidden') return;
@@ -1192,6 +1193,7 @@
     clearInterval(keepInterval);
     keepAudio = null;
     keepInterval = null;
+    kaTellShellKeep(false);   // #1705：壳的保进程服务跟着开关停（两个开关都关＝服务停、常驻通知消失）
     if (showToast) toast('后台保活已关闭');
   }
   // v3.5.132：模块顶层注册一次（防反复开关保活累积监听器）
@@ -1320,7 +1322,7 @@
   });
   // #977 开启即当面告知两条硬限制（用户直派「这两个功能需要提示用户」；惯例＝功能打开的一刻
   //   把限制说清，不藏在说明里）。只挂在用户手动开启这一刻（boot 恢复 / 通知联动走
-  //   startKeepAlive(false) 不弹，避免重复打扰）；口径与 #bg-keep-sub 红条、功能说明胶囊一致。
+  //   startKeepAlive(false) 不弹，避免重复打扰）；口径与功能说明胶囊一致（#1704 起设置页红字已删）。
   function kaOpenEnableHints() {
     try {
       if (typeof window.openModal !== 'function') return;
@@ -1858,6 +1860,9 @@
     // #1703：判据只认「壳里有 bgNotifyWanted」＝装了带原生心跳的新壳。旧壳（只有 notify）没有
     // 这个入口，若也按 true 处理就会跳掉「开通知自动开保活」＝旧壳用户后台彻底收不到通知。
     try { return !!(window.MochiNative && window.MochiNative.bgNotifyWanted); } catch (e) { return false; }
+  }
+  function kaTellShellKeep(on) {
+    try { if (window.MochiNative && typeof window.MochiNative.keepAliveWanted === 'function') window.MochiNative.keepAliveWanted(!!on); } catch (e) {}
   }
   function nbTellShell(on) {
     try { if (window.MochiNative && typeof window.MochiNative.bgNotifyWanted === 'function') window.MochiNative.bgNotifyWanted(!!on); } catch (e) {}
@@ -2646,12 +2651,10 @@
     try { kaNoticeAfterSplash(tryShowKaDiedNotice); } catch (e) {}
     try { if (kaPermNoticeArmed) kaNoticeAfterSplash(nbPermPendingNotice); } catch (e) {}
     const saved = gGet('bg-notify');
-    if (saved === '1') {
-      const keepOn = keepEnabled;
-      if (!keepOn) {
-        toast('提醒：后台保活已关闭，后台消息到不了，通知不会弹（设置里开启）');
-      }
-    }
+    // #1704（作者直派「把那个提醒删了，烦死了一直弹」）：原「后台保活已关闭 → 后台消息到不了、
+    // 通知不会弹」的 toast 每次回前台都弹一次，整条删除。①#1703 起套壳内后台通知不再依赖保活，
+    // 这句话在壳里本来就是错的（关了保活照样弹）；②浏览器里该说的已经写在 设置→系统 行下说明与
+    // 帮助「前提 3」里，不必每次回前台再打断一次。
     // 补弹汇总：仅当本次后台【真的发送过系统通知】时，用实际发送数与发送者名
     try {
       const chatPage = document.getElementById('page-chat');
