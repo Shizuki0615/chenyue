@@ -10,6 +10,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -142,12 +143,34 @@ public class MainActivity extends Activity {
         }
 
         // #1690：状态栏电量跟随手机真实电量
+        // #1706：充电标志改读系统粘性广播——原来的 BatteryManager.isCharging() + 属性读法在
+        //   部分机型/时机上拿不到（CAPACITY 属性不支持时返回 Integer.MIN_VALUE，isCharging 也会
+        //   给出 false），网页侧拿到非法值就直接不画，于是出现用户报的「充电时电池图标不再变绿、
+        //   一直是黑的」。ACTION_BATTERY_CHANGED 的 sticky intent 是各版本/各厂商都最稳的一条。
         @JavascriptInterface
         public String battery() {
+            try {
+                Intent it = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                if (it != null) {
+                    int level = it.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1);
+                    int scale = it.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1);
+                    int status = it.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1);
+                    int plugged = it.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0);
+                    boolean charging = status == android.os.BatteryManager.BATTERY_STATUS_CHARGING
+                            || status == android.os.BatteryManager.BATTERY_STATUS_FULL
+                            || plugged != 0;
+                    if (level >= 0 && scale > 0) {
+                        int pct = Math.round(level * 100f / scale);
+                        return pct + "," + (charging ? "1" : "0");
+                    }
+                }
+            } catch (Exception ignored) {}
+            // 回退：原来的属性读法（sticky 广播拿不到时仍有值）
             try {
                 android.os.BatteryManager bm = (android.os.BatteryManager) getSystemService(BATTERY_SERVICE);
                 if (bm == null) return "";
                 int p = bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY);
+                if (p < 0) return "";
                 boolean charging = Build.VERSION.SDK_INT >= 23 && bm.isCharging();
                 return p + "," + (charging ? "1" : "0");
             } catch (Exception e) {
@@ -414,16 +437,11 @@ public class MainActivity extends Activity {
 
         web.loadUrl(APP_URL);
 
-        // #1689：左侧边缘留给页面自己的侧滑（抽屉/返回），不被系统返回手势整段吃掉
-        if (Build.VERSION.SDK_INT >= 29) {
-            web.post(() -> {
-                try {
-                    int w = Math.round(32 * getResources().getDisplayMetrics().density);
-                    web.setSystemGestureExclusionRects(java.util.Collections.singletonList(
-                            new android.graphics.Rect(0, 0, w, web.getHeight())));
-                } catch (Exception ignored) {}
-            });
-        }
+        // #1707：取消左侧 32dp 的手势排除区。
+        // 原 #1689 把左边缘「留给页面自己的侧滑（抽屉/返回）」，但页面侧并没有对应的左边缘
+        // 手势实现——结果就是用户报的「右边能侧滑返回，左边滑了没反应」：那 32dp 里系统返回
+        // 手势被排除掉，页面又不接。现在两侧都交还给系统：左/右边缘侧滑统一走 goBackInApp()。
+        // （页面内浮层/子页的返回仍由 mochiNativeBack 的优先级链处理，语义不变。）
 
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -525,11 +543,21 @@ public class MainActivity extends Activity {
     private void askIgnoreBattery() {
         try {
             PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
-            if (pm != null && !pm.isIgnoringBatteryOptimizations(getPackageName())) {
+            if (pm != null && pm.isIgnoringBatteryOptimizations(getPackageName())) return;
+            // #1708：先走「一键请求忽略电池优化」；部分 ROM 会拦这个隐式请求（SecurityException /
+            // 没有对应 Activity），那时退回「电池优化列表」让用户自己把本应用设成不限制——否则
+            // 拿不到豁免就进 Doze：息屏几分钟后 CPU 睡、后台定时器全停（＝用户报的「只有前几分钟
+            // 会弹，后面就不弹」）。
+            try {
                 Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
                 i.setData(Uri.parse("package:" + getPackageName()));
                 startActivity(i);
-            }
+                return;
+            } catch (Exception ignored) {}
+            Intent list = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+            list.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(list);
+            Toast.makeText(this, "请把「辰光玥影」设为「不限制 / 允许后台活动」", Toast.LENGTH_LONG).show();
         } catch (Exception ignored) {}
     }
 
