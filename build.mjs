@@ -405,6 +405,7 @@ const FIX_SENTINELS = [
   { name: '#1703c 心跳按 last 判重（删＝同一拍把刚跑过的回调再跑一遍，随机掷点翻倍）', file: 'js/device.js', needle: 'if (e.last && now - e.last < Math.min(e.ms, 60000) * 0.9) continue;' },
   { name: '#1703d 开关状态同步给壳（删＝壳永远不知道用户想收通知，后台一次都不叫醒）', file: 'js/bg-keep.js', needle: 'window.MochiNative.bgNotifyWanted(!!on)' },
   { name: '#1703e 套壳内不再联动「后台保活」（删＝开通知又把保活强开回来，用户「不开保活也要通知」的要求作废）', file: 'js/bg-keep.js', needle: 'if (nbShellNative()) {' },
+  { name: '#1703f 判据只认新壳的 bgNotifyWanted（改回只看 notify＝旧壳被当成有原生心跳，跳过「开通知自动开保活」，旧壳后台通知全灭）', file: 'js/bg-keep.js', needle: 'return !!(window.MochiNative && window.MochiNative.bgNotifyWanted);' },
   { name: '#1546a TA 发这条动态时主动贴一张的闸（该桌面 sticker 池非空＋朋友圈表情包类型闸开着＋掷中 fd-post-sticker；删＝作者点名的主动贴从贴纸层消失）', file: 'js/feed.js', needle: "if (g.stPool && g.stPool.length && feedTypeOn(cid, 'sticker') && Math.random() * 100 < cfg.postSticker) {" },
   { name: '#1546b 主动贴的载荷接 #1219 令牌升级链（漏接＝整张 dataURL 顶进权威键 feed-posts，过大键线后被剥图＝「照片消失只剩贴纸」那一族回流）', file: 'js/feed.js', needle: 'if (taStk) feedStickerTokUpgrade(post.id, taStk);' },
   { name: '#1546c 取生成器这一轮已算好的 sticker 池（零额外扫库，#931 卡顿族口径；改成再调一次 cardPool＝每次发动态多扫一遍全库）', file: 'js/feed.js', needle: 'stPool: uniqArr(pool.sticker)' },

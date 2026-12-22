@@ -1855,7 +1855,9 @@
   // 叫醒页面跑一次统一心跳（device.js 的 __mochiShellBgTick），全程不播音频——这样不开「后台
   // 保活」照样收得到后台消息通知。浏览器里没有这个桥，调用天然落空（照旧靠保活）。
   function nbShellNative() {
-    try { return !!(window.MochiNative && typeof window.MochiNative.notify === 'function'); } catch (e) { return false; }
+    // #1703：判据只认「壳里有 bgNotifyWanted」＝装了带原生心跳的新壳。旧壳（只有 notify）没有
+    // 这个入口，若也按 true 处理就会跳掉「开通知自动开保活」＝旧壳用户后台彻底收不到通知。
+    try { return !!(window.MochiNative && window.MochiNative.bgNotifyWanted); } catch (e) { return false; }
   }
   function nbTellShell(on) {
     try { if (window.MochiNative && typeof window.MochiNative.bgNotifyWanted === 'function') window.MochiNative.bgNotifyWanted(!!on); } catch (e) {}

@@ -1222,7 +1222,7 @@ else { gSet('bg-notify-nodedup', '0'); toast('已关闭：恢复去重（内容�
 const nbBtn = document.getElementById('bg-notify');
 function syncNotifyUI() { if (nbBtn) nbBtn.checked = notifyEnabled; }
 function nbShellNative() {
-try { return !!(window.MochiNative && typeof window.MochiNative.notify === 'function'); } catch (e) { return false; }
+try { return !!(window.MochiNative && window.MochiNative.bgNotifyWanted); } catch (e) { return false; }
 }
 function nbTellShell(on) {
 try { if (window.MochiNative && typeof window.MochiNative.bgNotifyWanted === 'function') window.MochiNative.bgNotifyWanted(!!on); } catch (e) {}
