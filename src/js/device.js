@@ -53,9 +53,11 @@
       }
     } catch (eB2) {}
     let ticking = false;
+    window.__mochiBgTickSeen = 0;   // #1709：页面侧真执行的次数（诊断里与壳的唤醒次数对照＝判断 JS 有没有被冻结）
     window.__mochiShellBgTick = function () {
       if (ticking) return 0;   // 上一拍还没跑完（某个回调卡住）就跳过，绝不叠加
       ticking = true;
+      try { window.__mochiBgTickSeen++; } catch (eB0) {}
       let n = 0;
       try {
         const now = Date.now();
@@ -1610,6 +1612,23 @@
           kpParts.push('后台服务=' + ctrl + ' · 最近通知通道=' + lc + '（sw＝切后台也能弹 / page＝仅前台可见 / none＝没发出去）');
           const nu = (typeof window.bgNotifyUnsettled === 'function') ? (window.bgNotifyUnsettled() || 0) : 0; // #1241：回执未落地计数——下次真机报告直接点名这类内核
           if (nu > 0) kpParts.push('通知回执未落地=' + nu + '次（该内核把通知挂出去之后 Promise 永不 settle；本站已按「已挂出」收手、不再重发＝一条消息只弹一次）');
+          // #1709：把「消息到达→通知发出」这条链的算术摊开——用户报「前几分钟弹、后面不弹」时，
+          //   只看「最近通道」分不清是「消息根本没走到通知」还是「通知发了但系统没显示」：
+          //   到达=进了 bgNotifyCheck 的次数；已发=决定发送；去重/过渡/重放=被三道闸门吞掉。
+          //   已发在涨而屏幕不弹＝系统侧（ROM 限流/免打扰/通知权限被系统关）；到达在涨而已发
+          //   不涨＝闸门问题，且能直接看出是哪一道。
+          try {
+            const gs = (typeof window.bgNotifyGateStats === 'function') ? window.bgNotifyGateStats() : null;
+            if (gs) kpParts.push('通知闸门：到达' + gs.total + ' · 已发' + gs.sent + ' · 去重' + gs.dup + ' · 过渡' + gs.tooFresh + ' · 重放' + gs.replay);
+          } catch (e) {}
+          // #1709：壳的原生心跳 vs 页面侧真执行次数——两者一致＝页面在后台照常跑；
+          //   原生在涨、页面不涨＝JS 被内核冻住（这时才会轮到「怎么防冻结」那一类修法）。
+          try {
+            const pg = (typeof window.__mochiBgTickSeen === 'number') ? window.__mochiBgTickSeen : 0;
+            let nt = '';
+            if (window.MochiNative && typeof window.MochiNative.bgTickStats === 'function') nt = String(window.MochiNative.bgTickStats() || '');
+            kpParts.push('后台心跳：壳唤醒' + (nt || '未接入') + ' · 页面执行' + pg + '次');
+          } catch (e) {}
         } catch (e) {}
         // #780：WebRTC 停在 new 时把采集状态一起打出——本次真机取证就是「WebRTC=new」
         // 却看不出卡在 SDP 还是 ICE（实为候选 flush 早于 gather 完成，第二豁免恒死）。

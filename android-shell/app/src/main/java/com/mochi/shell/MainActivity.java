@@ -59,6 +59,8 @@ public class MainActivity extends Activity {
     private volatile boolean bgTickOn = false;
     private volatile boolean wantNotify = false;
     private volatile boolean wantKeep = false;
+    private long tickCount = 0;      // #1709：后台唤醒累计次数（诊断用）
+    private long tickLastAt = 0;     // 最近一次唤醒的时刻
     private Handler bgHandler;
 
     // #1705：后台服务按需起停——「后台通知」或「后台保活」任一开着才需要它保进程；
@@ -79,6 +81,8 @@ public class MainActivity extends Activity {
         public void run() {
             try {
                 if (web != null) {
+                    tickCount++;
+                    tickLastAt = System.currentTimeMillis();
                     web.evaluateJavascript(
                             "try{window.__mochiShellBgTick&&window.__mochiShellBgTick()}catch(e){}", null);
                 }
@@ -140,6 +144,15 @@ public class MainActivity extends Activity {
                 @Override
                 public void run() { syncRunService(); }
             });
+        }
+
+        // #1709：诊断出口——页面「诊断」页据此判断后台唤醒有没有真的落到 JS 上
+        // （壳唤醒次数在涨、页面执行次数不涨＝渲染进程被内核冻住，属另一类修法）
+        @JavascriptInterface
+        public String bgTickStats() {
+            if (tickCount <= 0) return "还没唤醒过";
+            long ago = (System.currentTimeMillis() - tickLastAt) / 1000;
+            return tickCount + "次/" + (ago < 0 ? 0 : ago) + "秒前";
         }
 
         // #1690：状态栏电量跟随手机真实电量

@@ -400,6 +400,8 @@ console.log('已复制 PWA 文件 → ' + pwaFiles.join(', ') + '（sw 缓存版
 // （防止并行会话/旧缓冲把已移除的代码改回来）。
 // 维护：新增关键修复时在此登记一行 { name, file, needle }（needle 为产物中的特征串）。
 const FIX_SENTINELS = [
+  { name: '#1709a 诊断摊开通知闸门算术（到达/已发/去重/过渡/重放；删＝「前几分钟弹后面不弹」这类报障又只剩猜）', file: 'js/device.js', needle: '通知闸门：到达' },
+  { name: '#1709b 诊断对照「壳唤醒 vs 页面执行」（删＝分不清页面被冻结还是通知被拦，等于把两类故障混成一类）', file: 'js/device.js', needle: '后台心跳：壳唤醒' },
   { name: '#1704a 删除回前台重复弹的「后台保活已关闭…通知不会弹」提醒（回流＝每次回前台又弹一次；#1703 后这句话在套壳里本就是错的，作者点名删）', file: 'js/bg-keep.js', needle: '提醒：后台保活已关闭', absent: true },
   { name: '#1704b 删除设置页「后台保活」下面那段红字说明（两条必知限制；回流＝用户点名要删的说明又铺回来），同时 #977 的开启提示仍保留', file: 'template.html', needle: '两条必知限制（手机/浏览器限制，不是故障）', absent: true },
   { name: '#1705 保活开关状态同步给壳（删＝壳的后台服务不再跟着开关起停，关了保活服务还在跑、常驻通知还在）', file: 'js/bg-keep.js', needle: 'window.MochiNative.keepAliveWanted(!!on)' },
