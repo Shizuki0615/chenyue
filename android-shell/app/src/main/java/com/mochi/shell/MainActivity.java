@@ -61,9 +61,25 @@ public class MainActivity extends Activity {
     private volatile boolean bgTickOn = false;
     private volatile boolean wantNotify = false;
     private volatile boolean wantKeep = false;
-    private long tickCount = 0;      // #1709：后台唤醒累计次数（诊断用）
-    private long tickLastAt = 0;     // 最近一次唤醒的时刻
+    private volatile boolean uiAlive = false;   // #1712：Activity 是否还活着（进程存活但界面已销毁时不再空转）
+    private long tickCount = 0;      // #1709：后台唤醒累计次数（诊断用；只数「页面上真的跑了」的那些拍）
+    private long tickLastAt = 0;     // 最近一次真跑的时刻
     private Handler bgHandler;
+
+    // #1712：唤醒链不再跟着 Activity 生命周期起停。
+    // 真机诊断（v8.89.9，后台 22.5 分钟）里只唤醒 5 次，而每次唤醒页面都执行了（5/5）——
+    // 说明不是冻结，是「循环自己停了」：原来 onStart/onResume 会 removeCallbacks，某些 ROM 在
+    // 后台仍会补发 resume/pause 序列（通知亮屏、解锁预览、分屏预览都会），一停就再也不回来。
+    // 现在：只要本机记住「要收通知」且 Activity 还活着，循环就一直在；页面在前台时由
+    // __mochiShellBgTick 自己返回 -1 空转（不做任何补跑），所以前台不浪费、也不会被误停。
+    private boolean tickArmed = false;
+    private void syncTicker() {
+        try {
+            bgHandler().removeCallbacks(bgTick);
+            tickArmed = bgTickOn && uiAlive;
+            if (tickArmed) bgHandler().postDelayed(bgTick, BG_TICK_FIRST_MS);
+        } catch (Exception ignored) { tickArmed = false; }
+    }
 
     // #1710：开关状态落本机（SharedPreferences）——真机诊断（v8.89.6，后台挂 8 分钟只唤醒 4 次）
     // 暴露出的真正断点：唤醒链全靠页面在「加载完成那一刻」用 bgNotifyWanted(true) 告诉壳，一旦
@@ -84,6 +100,7 @@ public class MainActivity extends Activity {
         wantKeep = prefGet("keep");
         bgTickOn = wantNotify;
         if (wantNotify || wantKeep) syncRunService();
+        syncTicker();   // #1712：意图到手就把循环备好（以前要等页面下一次开口）
     }
 
     // #1705：后台服务按需起停——「后台通知」或「后台保活」任一开着才需要它保进程；
@@ -104,14 +121,24 @@ public class MainActivity extends Activity {
         public void run() {
             try {
                 if (web != null) {
-                    tickCount++;
-                    tickLastAt = System.currentTimeMillis();
+                    // 页面侧：前台返回 -1（什么都不做），后台返回补跑了几个回调
                     web.evaluateJavascript(
-                            "try{window.__mochiShellBgTick&&window.__mochiShellBgTick()}catch(e){}", null);
+                            "(function(){try{return window.__mochiShellBgTick?window.__mochiShellBgTick():-1}catch(e){return -1}})()",
+                            value -> {
+                                // #1712：只数「页面上真的跑了」的拍——前台空转不算，
+                                // 这样诊断里的次数与页面执行次数始终一对一。
+                                try {
+                                    String v = value == null ? "" : value.trim();
+                                    if (!v.isEmpty() && !"-1".equals(v) && !"null".equals(v)) {
+                                        tickCount++;
+                                        tickLastAt = System.currentTimeMillis();
+                                    }
+                                } catch (Exception ignored) {}
+                            });
                 }
             } catch (Exception ignored) {}
-            if (bgTickOn) {
-                try { bgHandler().postDelayed(this, BG_TICK_MS); } catch (Exception ignored) {}
+            if (tickArmed) {
+                try { bgHandler().postDelayed(this, BG_TICK_MS); } catch (Exception ignored) { tickArmed = false; }
             }
         }
     };
@@ -121,15 +148,9 @@ public class MainActivity extends Activity {
         return bgHandler;
     }
 
-    private void startBgTicker() {
-        try {
-            bgHandler().removeCallbacks(bgTick);
-            bgHandler().postDelayed(bgTick, BG_TICK_FIRST_MS);
-        } catch (Exception ignored) {}
-    }
-
     private void stopBgTicker() {
         try { if (bgHandler != null) bgHandler.removeCallbacks(bgTick); } catch (Exception ignored) {}
+        tickArmed = false;
     }
 
     // #1687：WebView 没有 Notification API，页面通知转原生
@@ -153,8 +174,8 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    if (!bgTickOn) stopBgTicker();
                     syncRunService();
+                    syncTicker();   // #1712：循环只跟着「意图」走，不再由生命周期开关
                 }
             });
         }
@@ -175,9 +196,10 @@ public class MainActivity extends Activity {
         // （壳唤醒次数在涨、页面执行次数不涨＝渲染进程被内核冻住，属另一类修法）
         @JavascriptInterface
         public String bgTickStats() {
-            if (tickCount <= 0) return "还没唤醒过";
+            String state = tickArmed ? "唤醒链=跑着" : (bgTickOn ? "唤醒链=已停" : "唤醒链=关");
+            if (tickCount <= 0) return state + " · 还没唤醒过";
             long ago = (System.currentTimeMillis() - tickLastAt) / 1000;
-            return tickCount + "次/" + (ago < 0 ? 0 : ago) + "秒前";
+            return state + " · " + tickCount + "次/" + (ago < 0 ? 0 : ago) + "秒前";
         }
 
         // #1690：状态栏电量跟随手机真实电量
@@ -495,6 +517,7 @@ public class MainActivity extends Activity {
         // 开「后台通知」或「后台保活」才起，两个都关＝服务停、通知消失、不出任何声音。
 
         askIgnoreBattery();
+        uiAlive = true;       // #1712：界面在，唤醒链才有意义
         restoreWanted();   // #1710：先把本机记住的开关意图恢复（决定要不要备好保进程服务与唤醒链）
         setupBackGesture();
         // 每次启动明确显示壳版本，便于确认覆盖安装是否真的成功
@@ -636,34 +659,22 @@ public class MainActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
-        // 回到前台＝页面自己的定时器恢复正常节拍，原生心跳停掉（不叠着跑）
-        stopBgTicker();
+        // #1712：回到前台不再停唤醒链——循环由「意图」驱动，前台那几拍由页面侧返回 -1 空转。
+        // （原 onStart/onResume 停循环的做法真机实锤会误停：后台期 ROM 补发 resume/pause 序列，
+        //   一停就再也不回来＝后台 22 分钟只唤醒 5 次。）
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        stopBgTicker();   // #1710：与 onStart 双保险（有的 ROM 顺序/时机不同，停两次无副作用）
-    }
-
-    @Override
-    protected void onStop() {
-        // #1703：切后台才开始叫醒页面（须页面开过「后台通知」）
-        if (bgTickOn) startBgTicker();
-        super.onStop();
-    }
-
-    @Override
-    protected void onPause() {
-        // #1710：唤醒链改在 onPause 就起步——真机上见过 onStop 迟迟不来／干脆不来的场景，
-        // 只挂 onStop 的话那一次后台就一次都不会被叫醒（诊断单里 8 分钟只唤醒 4 次即此形态）。
-        // onPause 一定先于 onStop 发生，双挂＝两条入口都留；重复 post 只是把 15s 计时重置，无害。
-        if (bgTickOn) startBgTicker();
-        super.onPause();
+        uiAlive = true;
+        syncTicker();   // 首次建链/取消失败后的兜底（幂等）
     }
 
     @Override
     protected void onDestroy() {
+        uiAlive = false;
+        stopBgTicker();   // 界面真的没了才停（进程仍可由前台服务保活，但没人跑循环）
         if (web != null) {
             web.loadUrl("about:blank");
             web.destroy();

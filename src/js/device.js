@@ -55,6 +55,9 @@
     let ticking = false;
     window.__mochiBgTickSeen = 0;   // #1709：页面侧真执行的次数（诊断里与壳的唤醒次数对照＝判断 JS 有没有被冻结）
     window.__mochiShellBgTick = function () {
+      // #1712：前台不由壳叫醒——页面自己的定时器本来就在跑，补跑只会重复。
+      // 返回 -1 让壳知道「这一拍不算数」（壳侧只统计真跑了的拍，诊断里的两个数字才一一对应）。
+      try { if (document.visibilityState === 'visible') return -1; } catch (eV) {}
       if (ticking) return 0;   // 上一拍还没跑完（某个回调卡住）就跳过，绝不叠加
       ticking = true;
       try { window.__mochiBgTickSeen++; } catch (eB0) {}
