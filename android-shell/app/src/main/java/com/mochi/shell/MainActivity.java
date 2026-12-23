@@ -248,6 +248,20 @@ public class MainActivity extends Activity {
                     }
                 }
             } catch (Exception ignored) {}
+            // #1715：夜里测试最常见的一条——勿扰/睡眠模式会把横幅压掉（通知照样进通知栏）。
+            // 诊断里必须能一眼看到，否则「权限开、通道对、也真投递了」却看不见横幅就无从解释。
+            try {
+                int zen = android.provider.Settings.Global.getInt(getContentResolver(), "zen_mode", 0);
+                sb.append(" · 勿扰=").append(zen == 0 ? "关" : ("开(zen=" + zen + ")"));
+            } catch (Exception ignored) {}
+            try {
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+                if (am != null) {
+                    int rm = am.getRingerMode();
+                    sb.append(" · 铃声=").append(rm == android.media.AudioManager.RINGER_MODE_SILENT ? "静音"
+                            : (rm == android.media.AudioManager.RINGER_MODE_VIBRATE ? "震动" : "正常"));
+                }
+            } catch (Exception ignored) {}
             return sb.toString();
         }
 
