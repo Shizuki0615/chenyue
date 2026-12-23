@@ -24,11 +24,16 @@ import android.os.PowerManager;
 // 两个开关都关＝服务停止、通知消失、零占用。
 public class KeepAliveService extends Service {
     private static final String CHANNEL_ID = "mochi-run";
+    // #1713：诊断用——服务在不在跑，是「进程被系统冻结/杀掉」与「唤醒循环自己停了」的分水岭
+    public static volatile boolean RUNNING = false;
+    public static volatile long STARTED_AT = 0;
     private PowerManager.WakeLock wakeLock;
 
     @Override
     public void onCreate() {
         super.onCreate();
+        RUNNING = true;
+        STARTED_AT = System.currentTimeMillis();
 
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager nm = getSystemService(NotificationManager.class);
@@ -54,13 +59,27 @@ public class KeepAliveService extends Service {
                 .setOngoing(true)
                 .build();
 
-        if (Build.VERSION.SDK_INT >= 29) {
-            startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
-        } else {
-            startForeground(1, n);
+        // #1713：类型选 specialUse（本服务不播媒体，只是「后台定时检查消息」）；任一类型被系统
+        // 拒绝时逐级降级，绝不让 startForeground 抛异常把服务当场带死（服务一死＝进程可被冻结、
+        // 唤醒链全停，正是「挂后台根本没用」的形态）。
+        boolean fgOk = false;
+        if (Build.VERSION.SDK_INT >= 34) {
+            try {
+                startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+                fgOk = true;
+            } catch (Exception ignored) {}
+        }
+        if (!fgOk && Build.VERSION.SDK_INT >= 29) {
+            try {
+                startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+                fgOk = true;
+            } catch (Exception ignored) {}
+        }
+        if (!fgOk) {
+            try { startForeground(1, n); } catch (Exception ignored) {}
         }
 
-        // 唤醒锁：后台那 45 秒一次的页面唤醒（MainActivity 的 Handler 循环）需要 CPU 不睡，
+        // 唤醒锁：后台那 30 秒一次的页面唤醒（MainActivity 的 Handler 循环）需要 CPU 不睡，
         // 否则锁屏/Doze 后定时器停摆＝消息不产生、通知不弹。只锁 CPU，不碰屏幕与音频。
         try {
             PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -79,6 +98,7 @@ public class KeepAliveService extends Service {
 
     @Override
     public void onDestroy() {
+        RUNNING = false;
         try {
             if (wakeLock != null) {
                 wakeLock.release();

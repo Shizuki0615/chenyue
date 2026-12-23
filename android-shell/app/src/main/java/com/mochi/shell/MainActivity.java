@@ -62,8 +62,9 @@ public class MainActivity extends Activity {
     private volatile boolean wantNotify = false;
     private volatile boolean wantKeep = false;
     private volatile boolean uiAlive = false;   // #1712：Activity 是否还活着（进程存活但界面已销毁时不再空转）
-    private long tickCount = 0;      // #1709：后台唤醒累计次数（诊断用；只数「页面上真的跑了」的那些拍）
-    private long tickLastAt = 0;     // 最近一次真跑的时刻
+    private long tickTries = 0;      // #1713：循环触发了几次（不等页面回执）
+    private long tickDone = 0;       // #1713：页面真的跑了并回了值几次
+    private long tickLastAt = 0;     // 最近一次「页面真跑」的时刻
     private Handler bgHandler;
 
     // #1712：唤醒链不再跟着 Activity 生命周期起停。
@@ -94,6 +95,13 @@ public class MainActivity extends Activity {
     private boolean prefGet(String k) {
         try { return getSharedPreferences(PREF, MODE_PRIVATE).getBoolean(k, false); } catch (Exception e) { return false; }
     }
+    // #1713：计数落本机——进程被重启后仍能看到「之前累计跑过多少」，否则一重载就看不出断没断
+    private long prefGetLong(String k) {
+        try { return getSharedPreferences(PREF, MODE_PRIVATE).getLong(k, 0L); } catch (Exception e) { return 0L; }
+    }
+    private void prefPutLong(String k, long v) {
+        try { getSharedPreferences(PREF, MODE_PRIVATE).edit().putLong(k, v).apply(); } catch (Exception ignored) {}
+    }
     // 本机记住的意图恢复（onCreate 调一次）：要通知就先把保进程的服务与唤醒链备好
     private void restoreWanted() {
         wantNotify = prefGet("notify");
@@ -119,19 +127,23 @@ public class MainActivity extends Activity {
     private final Runnable bgTick = new Runnable() {
         @Override
         public void run() {
+            // #1713：把「循环有没有在跑」与「页面有没有真的跑」拆成两个计数——
+            //   触发次数在涨、成功次数不涨 ＝ 渲染进程被冻结（要换防冻结手段）；
+            //   触发次数都不涨 ＝ 进程/循环被系统停掉（要查服务与省电）。
+            tickTries++;
+            prefPutLong("tries", prefGetLong("tries") + 1);
             try {
                 if (web != null) {
-                    // 页面侧：前台返回 -1（什么都不做），后台返回补跑了几个回调
                     web.evaluateJavascript(
                             "(function(){try{return window.__mochiShellBgTick?window.__mochiShellBgTick():-1}catch(e){return -1}})()",
                             value -> {
-                                // #1712：只数「页面上真的跑了」的拍——前台空转不算，
-                                // 这样诊断里的次数与页面执行次数始终一对一。
                                 try {
                                     String v = value == null ? "" : value.trim();
                                     if (!v.isEmpty() && !"-1".equals(v) && !"null".equals(v)) {
-                                        tickCount++;
+                                        tickDone++;
                                         tickLastAt = System.currentTimeMillis();
+                                        prefPutLong("dones", prefGetLong("dones") + 1);
+                                        prefPutLong("lastAt", tickLastAt);
                                     }
                                 } catch (Exception ignored) {}
                             });
@@ -197,9 +209,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String bgTickStats() {
             String state = tickArmed ? "唤醒链=跑着" : (bgTickOn ? "唤醒链=已停" : "唤醒链=关");
-            if (tickCount <= 0) return state + " · 还没唤醒过";
-            long ago = (System.currentTimeMillis() - tickLastAt) / 1000;
-            return state + " · " + tickCount + "次/" + (ago < 0 ? 0 : ago) + "秒前";
+            String svc = KeepAliveService.RUNNING ? "服务=跑着" : "服务=没跑";
+            long totalTries = prefGetLong("tries"), totalDone = prefGetLong("dones");
+            long last = prefGetLong("lastAt");
+            String ago = last > 0 ? String.valueOf(Math.max(0, (System.currentTimeMillis() - last) / 1000)) : "?";
+            return state + " · " + svc + " · 本进程 触发" + tickTries + "/成功" + tickDone +
+                    " · 累计 触发" + totalTries + "/成功" + totalDone + " · 最近成功" + ago + "秒前";
         }
 
         // #1690：状态栏电量跟随手机真实电量
