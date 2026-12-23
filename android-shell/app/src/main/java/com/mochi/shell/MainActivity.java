@@ -62,6 +62,8 @@ public class MainActivity extends Activity {
     private volatile boolean wantNotify = false;
     private volatile boolean wantKeep = false;
     private volatile boolean uiAlive = false;   // #1712：Activity 是否还活着（进程存活但界面已销毁时不再空转）
+    private int postedCount = 0;                // #1714：真投递到系统的通知条数
+    private String lastNotifyErr = "";          // #1714：最近一次投递失败原因（空＝没失败过）
     private long tickTries = 0;      // #1713：循环触发了几次（不等页面回执）
     private long tickDone = 0;       // #1713：页面真的跑了并回了值几次
     private long tickLastAt = 0;     // 最近一次「页面真跑」的时刻
@@ -249,6 +251,13 @@ public class MainActivity extends Activity {
             return sb.toString();
         }
 
+        // #1714：投递计数 + 最近失败原因——与页面「通知闸门：已发N」对照：
+        //   已发N 而在涨的「真投递」不涨 ＝ 根本没走到系统（壳侧异常/权限）；两个都涨而屏幕没有 ＝ 系统压住。
+        @JavascriptInterface
+        public String notifyDebug() {
+            return "真投递=" + postedCount + "条" + (lastNotifyErr.isEmpty() ? " · 没失败过" : " · 最近失败=" + lastNotifyErr);
+        }
+
         // #1690：状态栏电量跟随手机真实电量
         // #1706：充电标志改读系统粘性广播——原来的 BatteryManager.isCharging() + 属性读法在
         //   部分机型/时机上拿不到（CAPACITY 属性不支持时返回 Integer.MIN_VALUE，isCharging 也会
@@ -371,7 +380,12 @@ public class MainActivity extends Activity {
             String t = (tag == null || tag.isEmpty()) ? null : tag;
             int id = (t == null) ? 1001 : t.hashCode();
             nm.notify(t, id, n);
-        } catch (Exception ignored) {}
+            postedCount++;   // #1714：真投递成功的条数（诊断与「已发」对照）
+        } catch (Exception e) {
+            // #1714：以前这里静默吞异常，「站点说已发、系统里什么都没有」就完全无线索；
+            // 现在把最后一次失败原因记下来进诊断（权限/通道/字段非法都会在这里现形）。
+            lastNotifyErr = (e.getClass().getSimpleName() + ":" + (e.getMessage() == null ? "" : e.getMessage()));
+        }
     }
 
     private String sanitizeName(String name) {
@@ -553,6 +567,11 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+            // #1714：权限没开时后台提醒一条都不会显示（系统静默丢弃），必须当面说清怎么开——
+            // 之前这里只是弹一次系统框，用户点了「不允许」就再也看不到任何提示。
+            Toast.makeText(this,
+                    "通知权限没开：后台消息不会弹提醒。请到 设置 → 应用 → 辰光玥影 → 通知 → 允许",
+                    Toast.LENGTH_LONG).show();
         }
         if (Build.VERSION.SDK_INT < 29
                 && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {

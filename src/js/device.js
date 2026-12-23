@@ -1639,6 +1639,10 @@
               const nh = String(window.MochiNative.notifyHealth() || '');
               if (nh) kpParts.push('通知通道（系统侧）：' + nh);
             }
+            if (window.MochiNative && typeof window.MochiNative.notifyDebug === 'function') {
+              const nd = String(window.MochiNative.notifyDebug() || '');
+              if (nd) kpParts.push('通知投递：' + nd);
+            }
           } catch (e) {}
         } catch (e) {}
         // #780：WebRTC 停在 new 时把采集状态一起打出——本次真机取证就是「WebRTC=new」
