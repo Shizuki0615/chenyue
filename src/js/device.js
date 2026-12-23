@@ -1632,6 +1632,14 @@
             if (window.MochiNative && typeof window.MochiNative.bgTickStats === 'function') nt = String(window.MochiNative.bgTickStats() || '');
             kpParts.push('后台心跳：壳唤醒' + (nt || '未接入') + ' · 页面执行' + pg + '次');
           } catch (e) {}
+          // #1714：系统侧的通知状况（应用通知总开关 / 消息通道重要度 / 权限）——「已发但屏幕不弹」
+          //   时唯一能定位到系统层的一组读数，别再靠猜。
+          try {
+            if (window.MochiNative && typeof window.MochiNative.notifyHealth === 'function') {
+              const nh = String(window.MochiNative.notifyHealth() || '');
+              if (nh) kpParts.push('通知通道（系统侧）：' + nh);
+            }
+          } catch (e) {}
         } catch (e) {}
         // #780：WebRTC 停在 new 时把采集状态一起打出——本次真机取证就是「WebRTC=new」
         // 却看不出卡在 SDP 还是 ICE（实为候选 flush 早于 gather 完成，第二豁免恒死）。

@@ -217,6 +217,38 @@ public class MainActivity extends Activity {
                     " · 累计 触发" + totalTries + "/成功" + totalDone + " · 最近成功" + ago + "秒前";
         }
 
+        // #1714：通知这一侧的系统读数——「站点说已发、屏幕上却没有」时，唯一能分开
+        // 「系统把应用通知关了」「通道重要度不够不弹横幅」「权限被撤」的就是这几项。
+        @JavascriptInterface
+        public String notifyHealth() {
+            StringBuilder sb = new StringBuilder();
+            boolean granted = true;
+            if (Build.VERSION.SDK_INT >= 33) {
+                granted = checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+            }
+            sb.append("权限=").append(granted ? "允许" : "被撤");
+            try {
+                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                if (nm != null) {
+                    if (Build.VERSION.SDK_INT >= 24) {
+                        sb.append(" · 应用通知=").append(nm.areNotificationsEnabled() ? "开" : "关");
+                    }
+                    if (Build.VERSION.SDK_INT >= 26) {
+                        NotificationChannel ch = nm.getNotificationChannel(MSG_CHANNEL);
+                        if (ch == null) sb.append(" · 消息通道=未建");
+                        else {
+                            int imp = ch.getImportance();
+                            sb.append(" · 消息通道重要度=").append(imp)
+                              .append(imp >= 4 ? "(会弹横幅)" : "(<4＝只进通知栏，不弹横幅)")
+                              .append(" · 声音=").append(ch.getSound() != null ? "有" : "无")
+                              .append(" · 震动=").append(ch.shouldVibrate() ? "开" : "关");
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
+            return sb.toString();
+        }
+
         // #1690：状态栏电量跟随手机真实电量
         // #1706：充电标志改读系统粘性广播——原来的 BatteryManager.isCharging() + 属性读法在
         //   部分机型/时机上拿不到（CAPACITY 属性不支持时返回 Integer.MIN_VALUE，isCharging 也会
